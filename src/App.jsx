@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { MODELS, MODEL_MAP, ROW_LABELS } from './models/index.js';
 import { makeDefi, scoreDefi } from './models/defi.js';
 import DefiOverlay from './components/DefiOverlay.jsx';
+import OrdresDeGrandeur from './components/OrdresDeGrandeur.jsx';
 import ControlPanel from './components/ControlPanel.jsx';
 import AnalysisPanel from './components/AnalysisPanel.jsx';
 import ClashPanel from './components/ClashPanel.jsx';
@@ -17,6 +18,7 @@ export default function App() {
   const [defiAnswers, setDefiAnswers] = useState({});
   const [defiResult, setDefiResult] = useState(null);
   const [defiErrors, setDefiErrors] = useState([]);
+  const [view, setView] = useState('lab');
 
   const config = MODEL_MAP[model];
   const state = states[model];
@@ -107,16 +109,42 @@ export default function App() {
             Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 8 modèles, de IS-LM-BP à la croissance endogène.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={launchDefi}
-          title="Tirage aléatoire : prédisez les effets d'un choc avant de voir la correction"
-          className="shrink-0 rounded-lg border border-slate-800 px-3 py-1.5 text-[12px] text-slate-500 transition-colors hover:border-amber-500/40 hover:text-amber-300"
-        >
-          🎯 Défi khôlle
-        </button>
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <nav className="flex gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
+            <button
+              type="button"
+              onClick={() => setView('lab')}
+              className={`rounded-md px-3 py-1.5 text-[12px] font-bold transition-colors ${
+                view === 'lab' ? 'bg-amber-500/15 text-amber-300' : 'text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              Simulateur
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('grandeurs')}
+              className={`rounded-md px-3 py-1.5 text-[12px] font-bold transition-colors ${
+                view === 'grandeurs' ? 'bg-amber-500/15 text-amber-300' : 'text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              📊 Ordres de grandeur
+            </button>
+          </nav>
+          {view === 'lab' && (
+            <button
+              type="button"
+              onClick={launchDefi}
+              title="Tirage aléatoire : prédisez les effets d'un choc avant de voir la correction"
+              className="rounded-lg border border-slate-800 px-3 py-1.5 text-[12px] text-slate-500 transition-colors hover:border-amber-500/40 hover:text-amber-300"
+            >
+              🎯 Défi khôlle
+            </button>
+          )}
+        </div>
       </header>
 
+      {view === 'lab' ? (
+      <>
       {ROWS.map((row) => (
         <div key={row} className="mb-5">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -179,7 +207,12 @@ export default function App() {
           <ClashPanel debates={config.DEBATES} />
         </div>
       </div>
+      </>
+      ) : (
+        <OrdresDeGrandeur />
+      )}
 
+      {view === 'lab' && (
       <DefiOverlay
         defi={defi}
         answers={defiAnswers}
@@ -189,6 +222,7 @@ export default function App() {
         onNew={launchDefi}
         onClose={closeDefi}
       />
+      )}
     </div>
     </ErrorBoundary>
   );
