@@ -1,14 +1,19 @@
 import React, { useRef, useState } from 'react';
-import { SCHOOLS, SCHOOL_LABELS } from '../data/schools.js';
 import { renderMarkdown } from '../lib/markdown.jsx';
 
-export default function ClashPanel({ model, shock }) {
+const SCHOOL_COLORS = [
+  { bord: 'border-sky-700/60', fond: 'bg-sky-600/10', couleur: 'text-sky-300' },
+  { bord: 'border-amber-700/60', fond: 'bg-amber-600/10', couleur: 'text-amber-300' },
+  { bord: 'border-rose-700/60', fond: 'bg-rose-600/10', couleur: 'text-rose-300' },
+  { bord: 'border-violet-700/60', fond: 'bg-violet-600/10', couleur: 'text-violet-300' },
+  { bord: 'border-emerald-700/60', fond: 'bg-emerald-600/10', couleur: 'text-emerald-300' },
+];
+
+export default function ClashPanel({ debates }) {
   const fileRef = useRef(null);
   const [notes, setNotes] = useState('');
   const [notesName, setNotesName] = useState(null);
   const [error, setError] = useState(null);
-
-  const entry = SCHOOLS[`${model}|${shock}`];
 
   const onFile = (e) => {
     const file = e.target.files && e.target.files[0];
@@ -35,24 +40,24 @@ export default function ClashPanel({ model, shock }) {
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">Clash des courants</h2>
       </div>
 
-      {!entry ? (
-        <p className="text-[13px] text-slate-400">
-          Déclenchez un choc pour comparer les lectures keynésienne, monétariste et néoclassique de ce résultat.
-        </p>
-      ) : (
-        <div className="space-y-2.5">
-          {SCHOOL_LABELS.map((s) => (
-            <div key={s.key} className={`rounded-lg border ${s.bord} ${s.fond} p-3`}>
+      <div className="space-y-2.5">
+        {(debates || []).map((d, i) => {
+          const c = SCHOOL_COLORS[i % SCHOOL_COLORS.length];
+          return (
+            <div key={d.school} className={`rounded-lg border ${c.bord} ${c.fond} p-3`}>
               <div className="mb-1 flex flex-wrap items-baseline justify-between gap-1">
-                <p className={`text-[13px] font-bold ${s.couleur}`}>{s.nom}</p>
-                <p className="text-[11.5px] font-semibold italic text-slate-300">{entry[s.key].verdict}</p>
+                <p className={`text-[13px] font-bold ${c.couleur}`}>{d.school}</p>
+                <p className="text-[11px] italic text-slate-500">{d.authors}</p>
               </div>
-              <p className="text-[12.5px] leading-relaxed text-slate-300">{entry[s.key].texte}</p>
-              <p className="mt-1.5 text-[10.5px] text-slate-500">{s.ref}</p>
+              <p className="text-[12.5px] font-semibold leading-relaxed text-slate-200">{d.stance}</p>
+              <p className="mt-1.5 border-t border-slate-800/70 pt-1.5 text-[12px] leading-relaxed text-slate-400">
+                <span className="font-semibold text-slate-500">Mécanisme : </span>
+                {d.mechanism}
+              </p>
             </div>
-          ))}
-        </div>
-      )}
+          );
+        })}
+      </div>
 
       <div className="mt-4 border-t border-slate-800 pt-3">
         <div className="mb-2 flex items-center justify-between gap-2">

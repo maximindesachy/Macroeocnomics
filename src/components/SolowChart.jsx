@@ -1,5 +1,5 @@
 import React from 'react';
-import { SOLOW_DEFAULTS, solowSolve } from '../lib/solow.js';
+import { SOLOW_DEFAULTS, solowSolve } from '../models/solow.js';
 
 const W = 580, H = 430, L = 60, R = 20, T = 20, B = 46;
 

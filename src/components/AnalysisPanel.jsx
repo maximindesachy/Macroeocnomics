@@ -22,9 +22,7 @@ export default function AnalysisPanel({ analysis, model }) {
       </ol>
 
       <p className="mt-3 text-[11px] text-slate-500">
-        {model === 'islm'
-          ? "Les valeurs sont recalculées à chaque modification de curseur : les points d'impact et d'équilibre sont issus de la résolution analytique du modèle."
-          : "L'équilibre court terme résout OG = DG courte période ; le point moyen terme impose Y = Y* via la révision de Pe."}
+        Les valeurs sont recalculées à chaque modification de curseur : chaque étape est calculée par la résolution du modèle sélectionné.
       </p>
     </section>
   );

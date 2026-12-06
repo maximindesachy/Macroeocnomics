@@ -1,5 +1,5 @@
 import React from 'react';
-import { ISLM_DEFAULTS, islmSolve } from '../lib/islm.js';
+import { ISLM_DEFAULTS, islmSolve } from '../models/islm.js';
 
 const W = 580, H = 430, L = 60, R = 20, T = 20, B = 46;
 const Y_MIN = 1000, Y_MAX = 3000, R_MIN = 0, R_MAX = 14;
@@ -81,11 +81,11 @@ export default function ISLMChart({ params, solve }) {
       <g clipPath="url(#islm-clip)">
         <Curve fn={(Y) => ghost.isR(Y, 0)} color="#475569" dashed label="" />
         <Curve fn={ghost.lmR} color="#475569" dashed />
-        <Curve fn={ghost.bpR} color="#475569" dashed />
+        {params.regime !== 'ferme' && <Curve fn={ghost.bpR} color="#475569" dashed />}
 
         <Curve fn={isCur} color="#38bdf8" label="IS" />
         <Curve fn={lmCur} color="#fbbf24" label="LM" />
-        <Curve fn={solve.bpR} color="#a78bfa" label="BP" />
+        {params.regime !== 'ferme' && <Curve fn={solve.bpR} color="#a78bfa" label="BP" />}
 
         <EqPoint Y={ghost.impact.Y} r={ghost.impact.r} color="#64748b" dashed label="éq. initial" />
         <EqPoint Y={solve.eq.Y} r={solve.eq.r} color="#f8fafc" label={`éq. (${Math.round(solve.eq.Y)} ; ${solve.eq.r.toFixed(1)} %)`} />

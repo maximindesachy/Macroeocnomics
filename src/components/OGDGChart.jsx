@@ -1,5 +1,5 @@
 import React from 'react';
-import { OGDG_DEFAULTS, ogdgSolve } from '../lib/ogdg.js';
+import { OGDG_DEFAULTS, ogdgSolve } from '../models/ogdg.js';
 
 const W = 580, H = 430, L = 60, R = 20, T = 20, B = 46;
 const Y_MIN = 1400, Y_MAX = 2600, P_MIN = 0.8, P_MAX = 1.8;
