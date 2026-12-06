@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-950 text-slate-100 antialiased;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.panel {
+  @apply rounded-xl border border-slate-800 bg-slate-900/70 shadow-lg shadow-black/30;
+}
+
+.btn-shock {
+  @apply w-full rounded-lg border px-3 py-2 text-sm font-semibold transition-colors duration-150;
+}
+
+input[type="range"] {
+  @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-amber-400;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  @apply h-4 w-4 rounded-full bg-amber-400 shadow;
+}
