@@ -344,7 +344,7 @@ function buildSolow(shock, p) {
   if (shock === 'petrolier') {
     steps.push({
       titre: "1. Effet d'impact (productivité)",
-      texte: `La productivité A chute de ${f2(base.A)} à ${f2(p.A)} (−5 %) : la fonction de production f(k) = A·k^α et la courbe d'investissement s·f(k) baissent ensemble, tandis que la droite (n+δ)k reste en place.`,
+      texte: `La productivité A chute de ${f2(base.A)} à ${f2(p.A)} (−${Math.round((1 - p.A / base.A) * 100)} %) : la fonction de production f(k) = A·k^α et la courbe d'investissement s·f(k) baissent ensemble, tandis que la droite (n+δ)k reste en place.`,
     });
     steps.push({
       titre: '2. Déséquilibre sur les marchés',

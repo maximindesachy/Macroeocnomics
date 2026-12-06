@@ -20,7 +20,7 @@ const SHOCKS = {
   solow: [
     { type: 'epargne', label: "Choc d'épargne", sub: 's = +5 pts', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
     { type: 'demographique', label: 'Choc démographique', sub: 'n = +0,5 pt/an', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
-    { type: 'petrolier', label: 'Choc pétrolier', sub: 'A = −5 %', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+    { type: 'petrolier', label: 'Choc pétrolier', sub: 'A = −10 %', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
   ],
 };
 

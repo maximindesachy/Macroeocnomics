@@ -39,6 +39,6 @@ export function applyShockSolow(p, type) {
   const next = { ...p };
   if (type === 'epargne') next.s = Math.min(0.6, +(p.s + 0.05).toFixed(2));
   if (type === 'demographique') next.n = +(p.n + 0.005).toFixed(3);
-  if (type === 'petrolier') next.A = +(p.A * 0.95).toFixed(3);
+  if (type === 'petrolier') next.A = +(p.A * 0.9).toFixed(2);
   return next;
 }
