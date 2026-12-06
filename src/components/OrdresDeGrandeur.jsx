@@ -47,6 +47,53 @@ const midpoint = (ind) => {
   return +(Math.round(raw / ind.step) * ind.step).toFixed(2);
 };
 
+function extractSeries(json) {
+  const rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
+  const out = {};
+  for (const c of COUNTRIES) {
+    const mine = rows
+      .filter((r) => r.countryiso3code === c.code && r.value !== null && r.value !== undefined)
+      .sort((a, b) => Number(b.date) - Number(a.date));
+    out[c.code] = mine.length
+      ? { value: mine[0].value, date: mine[0].date, secours: false }
+      : { value: null, date: null, secours: false };
+  }
+  return out;
+}
+
+const jsonpSeries = (code) =>
+  new Promise((resolve, reject) => {
+    if (typeof document === 'undefined') {
+      reject(new Error('document indisponible'));
+      return;
+    }
+    const fn = `__wbcb_${Math.random().toString(36).slice(2)}`;
+    const script = document.createElement('script');
+    const cleanup = () => {
+      clearTimeout(timer);
+      try {
+        delete window[fn];
+      } catch (e) {
+        window[fn] = undefined;
+      }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('délai JSONP dépassé'));
+    }, WB_TIMEOUT);
+    window[fn] = (json) => {
+      cleanup();
+      resolve(json);
+    };
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('chargement JSONP impossible'));
+    };
+    script.src = `https://api.worldbank.org/v2/country/FRA;EMU;USA/indicator/${code}?format=jsonp&prefix=${fn}&mrv=3`;
+    document.head.appendChild(script);
+  });
+
 export async function fetchSeries(code) {
   const cacheKey = CACHE_PREFIX + code;
   try {
@@ -55,30 +102,37 @@ export async function fetchSeries(code) {
   } catch (e) {
     /* cache indisponible : on passe par le réseau */
   }
+  const url = `https://api.worldbank.org/v2/country/FRA;EMU;USA/indicator/${code}?format=json&mrv=3`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), WB_TIMEOUT);
   try {
-    const res = await fetch(`https://api.worldbank.org/v2/country/FRA;EMU;USA/indicator/${code}?format=json&mrv=3`, {
-      signal: ctrl.signal,
-    });
+    const res = await fetch(url, { signal: ctrl.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
-    const rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
-    const out = {};
-    for (const c of COUNTRIES) {
-      const mine = rows
-        .filter((r) => r.countryiso3code === c.code && r.value !== null && r.value !== undefined)
-        .sort((a, b) => Number(b.date) - Number(a.date));
-      out[c.code] = mine.length ? { value: mine[0].value, date: mine[0].date, secours: false } : { value: null, date: null, secours: false };
-    }
+    const wrapped = { data: extractSeries(json), mode: 'fetch', error: null };
     try {
-      sessionStorage.setItem(cacheKey, JSON.stringify(out));
+      sessionStorage.setItem(cacheKey, JSON.stringify(wrapped));
     } catch (e) {
       /* stockage indisponible : les données restent en mémoire */
     }
-    return out;
-  } catch (e) {
-    return fallbackSeries(code);
+    return wrapped;
+  } catch (e1) {
+    try {
+      const json = await jsonpSeries(code);
+      const wrapped = { data: extractSeries(json), mode: 'jsonp', error: null };
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify(wrapped));
+      } catch (e) {
+        /* stockage indisponible */
+      }
+      return wrapped;
+    } catch (e2) {
+      return {
+        data: fallbackSeries(code),
+        mode: 'secours',
+        error: String((e2 && e2.message) || e2),
+      };
+    }
   } finally {
     clearTimeout(timer);
   }
@@ -172,10 +226,12 @@ export default function OrdresDeGrandeur() {
   }
 
   const ind = INDICATORS[qIdx];
-  const fra = data[ind.code].FRA;
-  const emu = data[ind.code].EMU;
-  const usa = data[ind.code].USA;
-  const degraded = INDICATORS.some((i2) => COUNTRIES.some((c) => data[i2.code][c.code] && data[i2.code][c.code].secours));
+  const wb = data[ind.code];
+  const fra = wb.data.FRA;
+  const emu = wb.data.EMU;
+  const usa = wb.data.USA;
+  const degraded = INDICATORS.some((i2) => data[i2.code] && data[i2.code].mode === 'secours');
+  const secoursInfo = INDICATORS.map((i2) => data[i2.code]).find((w) => w && w.mode === 'secours');
 
   const sentence = (() => {
     const fmtC = (s) => (s && s.value !== null ? fmt(s.value) : 'donnée non disponible');
@@ -283,6 +339,9 @@ export default function OrdresDeGrandeur() {
           <p className="text-[12.5px] leading-relaxed text-amber-200">
             API Banque mondiale injoignable depuis votre réseau — affichage des valeurs de secours intégrées
             (mise à jour : {FALLBACK_AS_OF}). Le quiz fonctionne normalement.
+            {secoursInfo && secoursInfo.error ? (
+              <span className="mt-1 block text-[11.5px] text-amber-200/70">Détail technique : {secoursInfo.error}</span>
+            ) : null}
           </p>
           <button
             type="button"
@@ -375,7 +434,7 @@ export default function OrdresDeGrandeur() {
             <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-slate-400">
               Comparaison — dernière donnée disponible par pays
             </p>
-            <Bars ind={ind} series={data[ind.code]} />
+            <Bars ind={ind} series={wb.data} />
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
