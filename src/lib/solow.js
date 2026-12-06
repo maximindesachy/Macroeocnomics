@@ -14,6 +14,7 @@ export function solowSolve(p) {
   const cGold = p.A * Math.pow(kGold, p.alpha) - (p.n + p.delta) * kGold;
   return {
     kStar, yStar, cStar, kGold, cGold, sGold: p.alpha,
+    A: p.A, s: p.s, n: p.n, delta: p.delta,
     prod: (k) => p.A * Math.pow(k, p.alpha),
     inv: (k) => p.s * p.A * Math.pow(k, p.alpha),
     breakeven: (k) => (p.n + p.delta) * k,
