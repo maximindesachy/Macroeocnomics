@@ -1,11 +1,28 @@
 import React from 'react';
 import { Slider, ShockButton } from './Controls.jsx';
 
-const SHOCKS = [
-  { type: 'budgetaire', label: 'Choc budgétaire', sub: 'ΔG = +60', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
-  { type: 'monetaire', label: 'Choc monétaire', sub: 'ΔM = +60', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
-  { type: 'petrolier', label: 'Choc pétrolier', sub: 'P énergie ×1,15', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
-];
+const SHOCKS = {
+  islm: [
+    { type: 'budgetaire', label: 'Choc budgétaire', sub: 'ΔG = +60', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
+    { type: 'monetaire', label: 'Choc monétaire', sub: 'ΔM = +60', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
+    { type: 'petrolier', label: 'Choc pétrolier', sub: 'P énergie ×1,15', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+  ],
+  ogdg: [
+    { type: 'budgetaire', label: 'Choc budgétaire', sub: 'ΔG = +60', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
+    { type: 'monetaire', label: 'Choc monétaire', sub: 'ΔM = +60', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
+    { type: 'petrolier', label: 'Choc pétrolier', sub: 'P énergie ×1,15', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+  ],
+  phillips: [
+    { type: 'demande', label: 'Relance de la demande', sub: 'chômage cible −2 pts', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
+    { type: 'rigueur', label: 'Rigueur / désinflation', sub: 'chômage cible +2 pts', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
+    { type: 'petrolier', label: 'Choc pétrolier', sub: 'ν = +2 pts', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+  ],
+  solow: [
+    { type: 'epargne', label: "Choc d'épargne", sub: 's = +5 pts', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
+    { type: 'demographique', label: 'Choc démographique', sub: 'n = +0,5 pt/an', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
+    { type: 'petrolier', label: 'Choc pétrolier', sub: 'A = −5 %', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+  ],
+};
 
 function RegimeToggle({ value, onChange }) {
   return (
@@ -92,10 +109,52 @@ export default function ControlPanel({ model, params, setParams, onShock, onRese
         </div>
       )}
 
+      {model === 'phillips' && (
+        <div className="mb-4 grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+          <Slider label="Politique de la demande : chômage cible u" value={params.uTarget} min={3} max={12} step={0.5}
+            onChange={set('uTarget')} format={(v) => `${v} %`}
+            hint="Le curseur central du modèle : positionner u sous ou sur u_n crée la dynamique." />
+          <Slider label="Sensibilité de l'inflation au chômage β" value={params.beta} min={0.2} max={1.5} step={0.05}
+            onChange={set('beta')} format={(v) => v.toFixed(2)}
+            hint="Pente de la PC : plus β est grand, plus l'arbitrage est raide et le ratio de sacrifice faible." />
+          <Slider label="Vitesse de révision des anticipations λ" value={params.lambda} min={0.05} max={1} step={0.05}
+            onChange={set('lambda')} format={(v) => v.toFixed(2)}
+            hint="λ = 1 : révision immédiate (pas d'arbitrage durable) ; λ faible : illusion prolongée." />
+          <Slider label="Taux de chômage naturel u_n" value={params.uN} min={5} max={10} step={0.5}
+            onChange={set('uN')} format={(v) => `${v} %`}
+            hint="Position de la PC de long terme (verticale)." />
+          <div className="sm:col-span-2">
+            <Slider label="Périodes écoulées depuis le choc t" value={params.t} min={0} max={30} step={1}
+              onChange={set('t')} format={(v) => `t = ${v}`}
+              hint="Fait avancer la boucle prix-salaires : observez la spirale inflationniste ou la désinflation." />
+          </div>
+        </div>
+      )}
+
+      {model === 'solow' && (
+        <div className="mb-4 grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+          <Slider label="Taux d'épargne s" value={params.s} min={0.05} max={0.6} step={0.01}
+            onChange={set('s')} format={(v) => `${Math.round(v * 100)} %`}
+            hint="Pilote l'investissement s·f(k) et donc k* ; comparer s à α (règle d'or)." />
+          <Slider label="Part du capital α" value={params.alpha} min={0.2} max={0.7} step={0.05}
+            onChange={set('alpha')} format={(v) => v.toFixed(2)}
+            hint="Rendements décroissants du capital : plus α est faible, plus la convergence est rapide." />
+          <Slider label="Croissance démographique n" value={params.n} min={0} max={0.03} step={0.0025}
+            onChange={set('n')} format={(v) => `${(v * 100).toFixed(2)} %/an`}
+            hint="Dilution du capital : la droite (n+δ)k pivote avec n." />
+          <Slider label="Taux de dépréciation δ" value={params.delta} min={0.02} max={0.15} step={0.01}
+            onChange={set('delta')} format={(v) => `${Math.round(v * 100)} %/an`}
+            hint="Usure du capital : alourdit le besoin d'investissement de maintenance." />
+          <Slider label="Productivité globale A" value={params.A} min={0.7} max={1.3} step={0.01}
+            onChange={set('A')} format={(v) => v.toFixed(2)}
+            hint="Niveau technologique : décale f(k) verticalement." />
+        </div>
+      )}
+
       <div className="border-t border-slate-800 pt-3">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Déclencher un choc</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {SHOCKS.map((s) => (
+          {SHOCKS[model].map((s) => (
             <ShockButton key={s.type} type={s.type} label={s.label} sub={s.sub}
               color={s.color} onClick={() => onShock(s.type)} />
           ))}

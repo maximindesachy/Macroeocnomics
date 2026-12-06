@@ -1,5 +1,7 @@
 import { islmSolve, islmBaseline, ISLM_DEFAULTS } from './islm.js';
 import { ogdgSolve, ogdgBaseline } from './ogdg.js';
+import { phillipsSolve, PHILLIPS_DEFAULTS } from './phillips.js';
+import { solowSolve, solowPath, solowBaselineK, SOLOW_DEFAULTS } from './solow.js';
 
 const pct = (v) => (v * 100).toFixed(1) + ' %';
 const f0 = (v) => Math.round(v).toLocaleString('fr-FR');
@@ -14,6 +16,8 @@ function muLabel(mu) {
 
 export function buildAnalysis(model, shock, params) {
   if (model === 'islm') return buildISLM(shock, params);
+  if (model === 'phillips') return buildPhillips(shock, params);
+  if (model === 'solow') return buildSolow(shock, params);
   return buildOGDG(shock, params);
 }
 
@@ -195,6 +199,169 @@ function buildOGDG(shock, p) {
 
   return {
     resume: `Choc ${shockName} dans le modèle OG-DG (rigidité des prix ${rigid} %) : ${steps[steps.length - 1].texte.split('.')[0].toLowerCase()}.`,
+    steps,
+  };
+}
+
+function buildPhillips(shock, p) {
+  const s = phillipsSolve(p);
+  const base = phillipsSolve({ ...PHILLIPS_DEFAULTS });
+  const cur = s.cur;
+  const accel = p.beta * (p.uN - p.uTarget);
+  const ecart = p.uN - p.uTarget;
+  const steps = [];
+
+  if (!shock) {
+    return {
+      resume: `Situation initiale : u = u_n = ${f0(p.uN)} % et π = π^e = ${f0(s.PI0)} % — l'économie est sur sa courbe de Phillips de long terme. Abaissez le chômage cible ou déclenchez un choc pour dérouler la boucle prix-salaires.`,
+      steps: [
+        { titre: 'Structure du modèle', texte: `Courbe de Phillips : π = π^e − β(u − u_n) + ν, avec β = ${f2(p.beta)}, taux naturel u_n = ${f0(p.uN)} %. La PC de long terme est verticale en u_n : il n'existe pas d'arbitrage permanent entre inflation et chômage.` },
+        { titre: 'Anticipations adaptatives', texte: `π^e est révisée au rythme λ = ${f2(p.lambda)} : π^e_{t+1} = π^e_t + λ(π_t − π^e_t). Plus λ est élevé, plus les agents apprennent vite et plus l'arbitrage de court terme s'érode rapidement. Faites glisser le curseur « périodes écoulées » pour animer la dynamique.` },
+      ],
+    };
+  }
+
+  if (shock === 'demande') {
+    steps.push({
+      titre: "1. Effet d'impact (politique de la demande)",
+      texte: `La relance abaisse le chômage de ${f0(p.uN)} % à ${f0(p.uTarget)} % : l'écart de demande (${f2(ecart)} pt) porte l'inflation à π = ${f2(s.history[0].pi)} % dès la première période, au-dessus de l'inflation attendue (${f0(s.PI0)} %). L'économie remonte le long de la PC.`,
+    });
+    steps.push({
+      titre: '2. Déséquilibre sur les marchés',
+      texte: `u = ${f0(p.uTarget)} % < u_n = ${f0(p.uN)} % : le marché du travail est en surchauffe. Les salaires progressent plus vite que la productivité, les firmes répercutent leurs coûts : π > π^e. À court terme, l'arbitrage semble favorable — c'est l'illusion qui fonde la courbe de Phillips originale.`,
+    });
+    steps.push({
+      titre: "3. Mécanisme d'ajustement (révision des anticipations)",
+      texte: `Les anticipations sont adaptatives (λ = ${f2(p.lambda)}) : π^e est révisée de +${f2(p.lambda * accel)} pt par période. La PC glisse vers le haut : à chômage maintenu à ${f0(p.uTarget)} %, l'inflation accélère — ${f2(cur.pi)} % après ${p.t} période(s). C'est l'accélérationnisme de Friedman-Phelps : l'arbitrage n'est qu'un mirage entre deux révisions.`,
+    });
+    steps.push({
+      titre: '4. Nouvel équilibre',
+      texte: `À long terme, la PC de long terme est verticale en u_n = ${f0(p.uN)} % : maintenir u < u_n produit une inflation croissante sans gain d'emploi durable. Seul u = u_n stabilise l'inflation (au niveau atteint par les anticipations) : la politique de demande ne choisit que le taux d'inflation de long terme, jamais le chômage.`,
+    });
+  }
+
+  if (shock === 'rigueur') {
+    steps.push({
+      titre: "1. Effet d'impact (politique de rigueur)",
+      texte: `Le relèvement du chômage cible à ${f0(p.uTarget)} % (au-dessus de u_n = ${f0(p.uN)} %) crée un écart de demande défavorable (${f2(ecart)} pt) : l'inflation tombe à π = ${f2(s.history[0].pi)} %, sous l'inflation attendue (${f0(s.PI0)} %).`,
+    });
+    steps.push({
+      titre: '2. Déséquilibre sur les marchés',
+      texte: `Le sur-chômage détend le marché du travail : les hausses de salaires s'essoufflent, les coûts et les prix ralentissent. Mais π < π^e : les travailleurs subiront des révisions à la baisse de leurs anticipations.`,
+    });
+    steps.push({
+      titre: "3. Mécanisme d'ajustement (désinflation)",
+      texte: `π^e recule de ${f2(p.lambda * Math.abs(accel))} pt par période : la PC glisse vers le bas. Chaque point d'inflation enlevé coûte environ 1/β = ${f2(1 / p.beta)} point-année de sur-chômage (ratio de sacrifice) — ${f2(cur.pi)} % après ${p.t} période(s) au prix d'un chômage maintenu à ${f0(p.uTarget)} %.`,
+    });
+    steps.push({
+      titre: '4. Nouvel équilibre',
+      texte: `Une fois π^e réancrée plus bas, l'économie peut revenir à u_n = ${f0(p.uN)} % avec une inflation durablement plus faible. C'est la démonstration du coût de désinflation : transitoire mais réel, et d'autant plus faible que la crédibilité de la politique est forte (le débat Sargent sur la désinflation « sans douleur »).`,
+    });
+  }
+
+  if (shock === 'petrolier') {
+    steps.push({
+      titre: "1. Effet d'impact (choc d'offre)",
+      texte: `Le choc pétrolier ajoute ν = +${f2(p.nu)} pt à l'équation : la PC saute verticalement de ${f2(p.nu)} pt. Même à chômage naturel (${f0(p.uTarget)} %), l'inflation bondit de ${f0(s.PI0)} % à ${f2(s.history[0].pi)} % : stagflation — l'arbitrage se dégrade simultanément sur les deux variables.`,
+    });
+    steps.push({
+      titre: '2. Déséquilibre sur les marchés',
+      texte: `Le choc dégrade les termes de l'échange : le revenu réel doit baisser. La question est de savoir qui l'absorbe — les salaires (chômage), les marges, ou la monnaie (inflation). Tant que π^e n'a pas intégré le choc, l'économie est hors de sa trajectoire naturelle.`,
+    });
+    steps.push({
+      titre: "3. Mécanisme d'ajustement (boucle prix-salaires)",
+      texte: `Si la banque centrale valide le choc, π^e s'ancre au niveau supérieur et la spirale prix-salaires s'installe (${f2(cur.pi)} % après ${p.t} période(s) à chômage maintenu). Si elle refuse, il faut accepter un sur-chômage de ${f2(Math.max(0, p.uTarget - p.uN))} pt qui déprime π^e jusqu'à résorber le choc.`,
+    });
+    steps.push({
+      titre: '4. Nouvel équilibre',
+      texte: `À long terme, retour à u_n = ${f0(p.uN)} % mais le niveau d'inflation dépend du choix de politique : accommoder (π plus élevée de façon permanente) ou désinfler (sur-chômage transitoire). Le trade-off inflation-chômage des années 1960 est rompu — c'est la leçon des années 1970.`,
+    });
+  }
+
+  return {
+    resume: `Scénario à partir de π = π^e = ${f0(s.PI0)} %, u = u_n = ${f0(p.uN)} % : ${steps[steps.length - 1].titre.replace(/^4\. /, '')} — π = ${f2(cur.pi)} % après ${p.t} période(s).`,
+    steps,
+  };
+}
+
+function buildSolow(shock, p) {
+  const s = solowSolve(p);
+  const base = solowSolve({ ...SOLOW_DEFAULTS });
+  const k0 = solowBaselineK();
+  const pathEnd = solowPath(p, k0)[30].k;
+  const steps = [];
+
+  const shockName = shock === 'epargne' ? "hausse du taux d'épargne" : shock === 'demographique' ? 'accélération démographique' : 'choc pétrolier (productivité)';
+
+  if (!shock) {
+    return {
+      resume: `Économie à l'état régulier : k* = ${f2(s.kStar)}, y* = ${f2(s.yStar)} par tête. Modifiez l'épargne, la démographie ou la productivité pour déplacer l'équilibre et suivre la convergence.`,
+      steps: [
+        { titre: 'Structure du modèle', texte: `La capital par tête suit k_{t+1} = s·f(k_t) − (n+δ)·k_t, avec s = ${(p.s * 100).toFixed(0)} %, α = ${f2(p.alpha)}, n = ${(p.n * 100).toFixed(1)} %, δ = ${(p.delta * 100).toFixed(0)} %. À l'état régulier, l'investissement est exactement égal au montant nécessaire pour équiper les nouveaux travailleurs et remplacer le capital usé.` },
+        { titre: "Règle d'or", texte: `Le capital qui maximise la consommation de long terme est k_or = ${f2(s.kGold)} (atteint quand la productivité marginale du capital f'(k) = n+δ), soit un taux d'épargne optimal s_or = α = ${f2(p.alpha)}. Le taux actuel s = ${(p.s * 100).toFixed(0)} % ${p.s < p.alpha ? 'est inférieur : l\u2019économie sous-épargne' : 'est supérieur : l\u2019économie sur-épargne (inefficience dynamique)'}.` },
+      ],
+    };
+  }
+
+  if (shock === 'epargne') {
+    steps.push({
+      titre: "1. Effet d'impact (taux d'investissement)",
+      texte: `Le taux d'épargne passe de ${(base.s * 100).toFixed(0)} % à ${(p.s * 100).toFixed(0)} % : à capital donné, l'investissement s·f(k) excède désormais le besoin d'équipement (n+δ)k de ${f2(s.inv(k0) - s.breakeven(k0))} par tête. La courbe s·f(k) pivote vers le haut.`,
+    });
+    steps.push({
+      titre: '2. Déséquilibre sur les marchés',
+      texte: `Le stock de capital (${f2(k0)}) est inférieur au nouvel état régulier k* = ${f2(s.kStar)} : l'épargne dépense ce qui est nécessaire pour entretenir le capital — le surplus s'accumule sous forme de machines nouvelles.`,
+    });
+    steps.push({
+      titre: "3. Mécanisme d'ajustement (accumulation du capital)",
+      texte: `Le capital s'accumule mais les rendements décroissants (α = ${f2(p.alpha)}) freinent progressivement l'accumulation : k passe de ${f2(k0)} vers ${f2(pathEnd)} en 30 périodes, à raison d'un rythme qui ralentit — la moitié du chemin demande déjà une dizaine de périodes. Suivez la trajectoire dans le graphique de dynamique.`,
+    });
+    steps.push({
+      titre: '4. Nouvel équilibre',
+      texte: `Nouvel état régulier : k* : ${f2(base.kStar)} → ${f2(s.kStar)}, y* : ${f2(base.yStar)} → ${f2(s.yStar)}, c* : ${f2(base.cStar)} → ${f2(s.cStar)}. ${s.cStar > base.cStar ? 'La consommation de long terme progresse : l\u2019économie était sous s_or.' : 'La consommation de long terme recule : au-delà de la règle d\u2019or (s > α), épargner plus appauvrit les générations futures en consommation.'} Effet de niveau permanent, mais pas de croissance permanente : seule l'innovation alimente la croissance de long terme.`,
+    });
+  }
+
+  if (shock === 'demographique') {
+    steps.push({
+      titre: "1. Effet d'impact (croissance de la population)",
+      texte: `La croissance démographique passe de ${(base.n * 100).toFixed(1)} % à ${(p.n * 100).toFixed(1)} % par an : la droite (n+δ)k pivote vers le haut — chaque génération nouvelle doit être équipée en capital, ce qui absorbe une part croissante de l'épargne.`,
+    });
+    steps.push({
+      titre: '2. Déséquilibre sur les marchés',
+      texte: `Au capital actuel k = ${f2(k0)}, l'investissement ne suffit plus à maintenir l'intensité capitalistique : la dilution du capital entre plus d'actifs fait reculer k à chaque période (besoin d'équipement ${f2(s.breakeven(k0))} contre investissement ${f2(s.inv(k0))}).`,
+    });
+    steps.push({
+      titre: "3. Mécanisme d'ajustement (dilution du capital)",
+      texte: `Le capital par tête recule vers le nouvel état régulier k* = ${f2(s.kStar)} (contre ${f2(base.kStar)}) : trajectoire de convergence décroissante visible dans la dynamique. La production totale croît plus vite (n+) mais la production par tête recule.`,
+    });
+    steps.push({
+      titre: '4. Nouvel équilibre',
+      texte: `État régulier dégradé : y* : ${f2(base.yStar)} → ${f2(s.yStar)} par tête, c* : ${f2(base.cStar)} → ${f2(s.cStar)}. Le niveau de vie d'équilibre baisse : dans le modèle de Solow, une démographie rapide dilue l'épargne — la transition démographique est l'une des conditions de la rattrapage des pays en développement.`,
+    });
+  }
+
+  if (shock === 'petrolier') {
+    steps.push({
+      titre: "1. Effet d'impact (productivité)",
+      texte: `La productivité A chute de ${f2(base.A)} à ${f2(p.A)} (−5 %) : la fonction de production f(k) = A·k^α et la courbe d'investissement s·f(k) baissent ensemble, tandis que la droite (n+δ)k reste en place.`,
+    });
+    steps.push({
+      titre: '2. Déséquilibre sur les marchés',
+      texte: `Au capital actuel k = ${f2(k0)}, l'épargne générée par une production appauvrie (${f2(s.inv(k0))}) ne couvre plus le besoin d'équipement (${f2(s.breakeven(k0))}) : le capital se dégrade plus vite qu'il n'est remplacé.`,
+    });
+    steps.push({
+      titre: "3. Mécanisme d'ajustement (décumulation)",
+      texte: `Le capital par tête se déprécie vers le nouvel état régulier k* = ${f2(s.kStar)} : double effet du choc — moins de production par unité de capital ET moins de capital. La convergence vers le nouvel équilibre est progressive (rendements décroissants).`,
+    });
+    steps.push({
+      titre: '4. Nouvel équilibre',
+      texte: `Le niveau de vie d'équilibre recule de ${f2(base.yStar)} à ${f2(s.yStar)} : un choc de productivité permanent ampute durablement le PIB par tête. Dans le modèle de Solow, seule la reprise du progrès technique (hausse de A) peut restaurer la trajectoire — d'où le poids des politiques d'innovation et d'efficacité énergétique face aux chocs énergétiques.`,
+    });
+  }
+
+  return {
+    resume: `Choc : ${shockName} (α = ${f2(p.alpha)}, s = ${(p.s * 100).toFixed(0)} %) — l'économie converge de k = ${f2(k0)} vers k* = ${f2(s.kStar)}.`,
     steps,
   };
 }

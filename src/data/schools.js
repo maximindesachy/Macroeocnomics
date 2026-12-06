@@ -90,3 +90,90 @@ export const SCHOOL_LABELS = [
   { key: 'monetariste', nom: 'Monétaristes', couleur: 'text-amber-300', bord: 'border-amber-500/40', fond: 'bg-amber-500/10', ref: 'M. Friedman — « The Role of Monetary Policy » (1968)' },
   { key: 'neoclassique', nom: 'Néoclassiques / Nouveaux classiques', couleur: 'text-emerald-300', bord: 'border-emerald-500/40', fond: 'bg-emerald-500/10', ref: 'Lucas (1976), Sargent & Wallace — anticipations rationnelles' },
 ];
+
+Object.assign(SCHOOLS, {
+  'phillips|demande': {
+    keynesien: {
+      verdict: 'Arbitrage exploitable à court terme',
+      texte: "La courbe de Phillips est une réalité de court terme : en sous-emploi, la relance réduit le chômage sans inflation immédiate. Le taux de chômage est le prix du combat contre l'inflation — le choisir est une décision de société, pas une fatalité naturelle.",
+    },
+    monetariste: {
+      verdict: 'Pas de trade-off de long terme',
+      texte: "Il n'existe qu'un taux de chômage naturel : toute tentative de le maintenir sous ce niveau accélère l'inflation (Friedman-Phelps). La politique de demande doit suivre une règle stable — la discrimination entre chocs de demande et d'offre est impossible à vue, d'où la cible d'agrégats monétaires.",
+    },
+    neoclassique: {
+      verdict: 'Même pas à court terme si annoncée',
+      texte: "Avec des anticipations rationnelles, une politique prévisible est incorporée à π^e dès l'annonce : la PC courte période elle-même est verticale pour les chocs anticipés (Sargent). Seules les surprises ont des effets réels — et ils sont aléatoires, donc indésirables.",
+    },
+  },
+  'phillips|rigueur': {
+    keynesien: {
+      verdict: 'Désinflation coûteuse : négocier',
+      texte: "Le ratio de sacrifice est élevé quand les salaires sont rigides : chaque point d'inflation enlevé coûte des point-années de chômage. Préférence pour des politiques des revenus négociées qui déplacent la PC sans récession.",
+    },
+    monetariste: {
+      verdict: 'Désinflation graduelle et crédible',
+      texte: "La désinflation est inévitable et transitoirement coûteuse ; elle doit être conduite avec constance (règle monétaire annoncée) pour ancrer π^e au plus vite et limiter le coût. L'expérience Volcker valide l'approche.",
+    },
+    neoclassique: {
+      verdict: 'Annonce crédible : coût quasi nul',
+      texte: "Si l'engagement de désinflation est cru, π^e saute immédiatement à la nouvelle cible : retour à u_n sans récession (Sargent, « The Ends of Four Big Inflations »). Le coût observé traduit surtout l'incrédibilité des gouvernements.",
+    },
+  },
+  'phillips|petrolier': {
+    keynesien: {
+      verdict: 'Pacte social contre la stagflation',
+      texte: "Aucune politique de demande ne traite seule un choc d'offre. Il faut un pacte revenus-prix pour partager la perte de revenu réel, complété d'un accompagnement de la demande — sinon la boucle prix-salaires s'installe.",
+    },
+    monetariste: {
+      verdict: 'Ne jamais accommoder le choc',
+      texte: "Valider la hausse des prix par la monnaie ancre π^e au niveau supérieur et transforme le choc transitoire en inflation permanente. La rigueur monétaire est le prix du ré-ancrage des anticipations.",
+    },
+    neoclassique: {
+      verdict: 'Laisser les prix relatifs opérer',
+      texte: "Le choc pétrolier est un changement de prix relatifs : les salaires réels doivent baisser. Bloquer cet ajustement (indexation généralisée) prolonge la stagflation ; la flexibilité accélère la réallocation vers les secteurs économes en énergie.",
+    },
+  },
+  'solow|epargne': {
+    keynesien: {
+      verdict: "L'épargne seule ne suffit pas",
+      texte: "L'accumulation dépend aussi de l'investissement effectif — donc de la demande anticipée : une épargne thésaurisée ne construit rien (paradoxe de l'épargne à court terme). L'État a un rôle : investissement public, grands programmes, garantie de débouchés.",
+    },
+    monetariste: {
+      verdict: 'Effet de niveau, jamais de croissance',
+      texte: "Une hausse de s élève k* et y* mais le taux de croissance de long terme reste celui du progrès technique : pousser l'épargne est politiquement coûteux (renoncement présent) pour un gain de niveau limité — la discipline budgétaire prime.",
+    },
+    neoclassique: {
+      verdict: 'Respecter la règle d\u2019or',
+      texte: "L'optimum est s = α : au-delà, la société sur-épargne et sacrifie la consommation de toutes les générations futures à un y* plus gros mais d'une consommation plus faible (inefficience dynamique). Le marché financier alloue l'épargne mieux que l'État.",
+    },
+  },
+  'solow|demographique': {
+    keynesien: {
+      verdict: 'Investir pour équiper les nouveaux actifs',
+      texte: "Une démographie rapide impose un effort d'investissement massif (équipement des entrants) : sans politique active de formation de capital, le chômage et le sous-emploi structurels s'installent — d'où le rôle des investissements publics et de l'aide au développement.",
+    },
+    monetariste: {
+      verdict: 'Stabilité macro pour attirer le capital',
+      texte: "La dilution du capital est un problème de niveau, pas de politique de demande : la réponse est un environnement stable (monnaie saine, droits de propriété) qui attire l'épargne et l'investissement, y compris étranger, plutôt que des politiques populatives.",
+    },
+    neoclassique: {
+      verdict: 'Transition démographique et rendement du capital',
+      texte: "Une natalité forte abaisse k* et le salaire réel d'équilibre ; la transition démographique (baisse de n) est mécaniquement enrichissante en capital par tête. Les flux de capitaux internationaux, s'ils sont libres, atténuent la dilution en finançant l'équipement.",
+    },
+  },
+  'solow|petrolier': {
+    keynesien: {
+      verdict: 'Protéger l\u2019investissement',
+      texte: "Le choc baisse A et donc l'épargne investissable : sans politique, le capital par tête recule durablement. Soutenir l'investissement (public et privé) et accélérer la substitution énergétique limite l'amputation du potentiel.",
+    },
+    monetariste: {
+      verdict: 'Absorber le choc, ne pas le financer',
+      texte: "Subventionner les prix de l'énergie transfère le choc sur les finances publiques et l'inflation future sans restaurer A. Accepter la baisse transitoire du revenu réel et laisser les prix relatifs orienter l'économie d'énergie.",
+    },
+    neoclassique: {
+      verdict: 'Innovation : la vraie réponse',
+      texte: "Seule une hausse de A restaure la trajectoire : le choc doit accélérer la réallocation des facteurs et l'innovation (substitution capital-énergie). Toute entrave à l'ajustement des prix et des salaires transforme le choc de niveau en stagnation prolongée.",
+    },
+  },
+});
