@@ -22,6 +22,26 @@ const SHOCKS = {
     { type: 'demographique', label: 'Choc démographique', sub: 'n = +0,5 pt/an', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
     { type: 'petrolier', label: 'Choc pétrolier', sub: 'A = −10 %', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
   ],
+  nairu: [
+    { type: 'petrolier', label: 'Choc pétrolier', sub: 'marge μ +10 pts', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+    { type: 'emploi', label: "Politique de l'emploi", sub: 'b −3 pts', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
+    { type: 'technologie', label: 'Progrès technique', sub: 'A +6 %', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
+  ],
+  taylor: [
+    { type: 'demande', label: 'Choc de demande', sub: 'écart prod. −3 pts', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
+    { type: 'petrolier', label: 'Choc pétrolier', sub: 'π +2 pts', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+    { type: 'desinflation', label: 'Désinflation', sub: 'π −3 pts', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
+  ],
+  domar: [
+    { type: 'epargne', label: "Choc d'épargne", sub: 's +5 pts', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
+    { type: 'productif', label: "Efficacité de l'investissement", sub: 'σ +0,05', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
+    { type: 'relance', label: 'Relance de la demande', sub: 'g_d +1 pt', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+  ],
+  akromer: [
+    { type: 'epargne', label: "Choc d'épargne", sub: 's +5 pts', color: 'border-emerald-600/60 bg-emerald-600/20 text-emerald-200' },
+    { type: 'innovation', label: 'Innovation', sub: 'A +0,03', color: 'border-amber-600/60 bg-amber-600/20 text-amber-200' },
+    { type: 'rd', label: 'Effort de R&D', sub: 's_R +3 pts', color: 'border-rose-600/60 bg-rose-600/20 text-rose-200' },
+  ],
 };
 
 function RegimeToggle({ value, onChange }) {
@@ -148,6 +168,77 @@ export default function ControlPanel({ model, params, setParams, onShock, onRese
           <Slider label="Productivité globale A" value={params.A} min={0.7} max={1.3} step={0.01}
             onChange={set('A')} format={(v) => v.toFixed(2)}
             hint="Niveau technologique : décale f(k) verticalement." />
+        </div>
+      )}
+
+      {model === 'nairu' && (
+        <div className="mb-4 grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+          <Slider label="Taux de marge μ" value={params.mu} min={0.05} max={0.6} step={0.01}
+            onChange={set('mu')} format={(v) => `${Math.round(v * 100)} %`}
+            hint="Pouvoir de marché des firmes : μ élevé abaisse le salaire de la PS et monte u_n." />
+          <Slider label="Pouvoir de négociation b" value={params.b} min={0.8} max={1.0} step={0.01}
+            onChange={set('b')} format={(v) => v.toFixed(2)}
+            hint="Salaire d'ancrage de la WS : b élevé = syndicats forts, WS haute." />
+          <Slider label="Sensibilité salaire-chômage k" value={params.k} min={0.01} max={0.04} step={0.0025}
+            onChange={set('k')} format={(v) => v.toFixed(4)}
+            hint="Pente de la WS : k grand = forte pression salariale quand le chômage baisse." />
+          <Slider label="Productivité du travail A" value={params.Al} min={0.9} max={1.2} step={0.01}
+            onChange={set('Al')} format={(v) => v.toFixed(2)}
+            hint="Pousse la PS vers le haut : le progrès technique réduit le chômage structurel." />
+        </div>
+      )}
+
+      {model === 'taylor' && (
+        <div className="mb-4 grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+          <Slider label="Inflation courante π" value={params.pi} min={-2} max={10} step={0.5}
+            onChange={set('pi')} format={(v) => `${v} %`}
+            hint="Fait glisser la banque centrale le long de sa règle ; sous π_ZLB le taux bute sur 0." />
+          <Slider label="Cible d'inflation π*" value={params.piStar} min={1} max={3} step={0.25}
+            onChange={set('piStar')} format={(v) => `${v} %`}
+            hint="Ancrage des anticipations : déplace le point mort de la règle de Taylor." />
+          <Slider label="Réaction à l'inflation φ_π" value={params.phiPi} min={0.5} max={2} step={0.1}
+            onChange={set('phiPi')} format={(v) => v.toFixed(1)}
+            hint="Principe de Taylor : φ_π > 1 garantit la stabilité (taux nominal qui monte plus que π)." />
+          <Slider label="Réaction à l'activité φ_y" value={params.phiY} min={0} max={1} step={0.05}
+            onChange={set('phiY')} format={(v) => v.toFixed(2)}
+            hint="Poids de l'écart de production : lissage ou pragmatisme de la banque centrale." />
+          <Slider label="Écart de production (Y−Y*)/Y*" value={params.gap} min={-5} max={5} step={0.5}
+            onChange={set('gap')} format={(v) => `${v} %`}
+            hint="Choc d'activité exogène ajouté à la règle." />
+        </div>
+      )}
+
+      {model === 'domar' && (
+        <div className="mb-4 grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+          <Slider label="Taux d'épargne s" value={params.s} min={0.05} max={0.4} step={0.01}
+            onChange={set('s')} format={(v) => `${Math.round(v * 100)} %`}
+            hint="Finance l'accroissement de capacité : g_capacité = s·σ." />
+          <Slider label="Productivité du capital σ" value={params.sigma} min={0.2} max={0.6} step={0.02}
+            onChange={set('sigma')} format={(v) => v.toFixed(2)}
+            hint="ICOR inverse : σ élevé = chaque point d'épargne crée plus de capacité." />
+          <Slider label="Croissance de la demande g_d" value={params.gd} min={0} max={0.08} step={0.005}
+            onChange={set('gd')} format={(v) => `${(v * 100).toFixed(1)} %/an`}
+            hint="Trajectoire exogène de la demande : la comparer à g_capacité dit si l'économie tient sur le fil." />
+        </div>
+      )}
+
+      {model === 'akromer' && (
+        <div className="mb-4 grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+          <Slider label="Taux d'épargne s" value={params.s} min={0.05} max={0.5} step={0.01}
+            onChange={set('s')} format={(v) => `${Math.round(v * 100)} %`}
+            hint="Effet de niveau dans Solow, effet de croissance durable dans AK : le contraste clé." />
+          <Slider label="Productivité marginale A" value={params.A} min={0.2} max={0.5} step={0.01}
+            onChange={set('A')} format={(v) => v.toFixed(2)}
+            hint="Rendements constants du capital : s·A > δ rend la croissance auto-entretenue." />
+          <Slider label="Dépréciation δ" value={params.delta} min={0.02} max={0.1} step={0.01}
+            onChange={set('delta')} format={(v) => `${Math.round(v * 100)} %/an`}
+            hint="Usure du capital : abaisse g terme par terme." />
+          <Slider label="Effort de R&D s_R" value={params.sR} min={0} max={0.2} step={0.01}
+            onChange={set('sR')} format={(v) => `${Math.round(v * 100)} %`}
+            hint="Fraction des ressources consacrée à l'innovation (branche Romer)." />
+          <Slider label="Efficacité de la R&D θ" value={params.theta} min={0.2} max={1} step={0.05}
+            onChange={set('theta')} format={(v) => v.toFixed(2)}
+            hint="Convertit l'effort de R&D en croissance : g += θ·s_R." />
         </div>
       )}
 

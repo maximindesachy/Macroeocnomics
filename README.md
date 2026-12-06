@@ -26,8 +26,32 @@ Application web interactive (React + Tailwind CSS + Recharts/SVG dynamique) déd
 ### Solow (croissance & accumulation)
 - Diagramme complet : f(k) = A·k^α, s·f(k), droite (n+δ)k, état régulier k*, règle d'or
 - Curseurs : s, α, n, δ, A
-- Chocs : épargne (s +5 pts), démographique (n +0,5 pt), pétrolier (A −5 %)
+- Chocs : épargne (s +5 pts), démographique (n +0,5 pt), pétrolier (A −10 %)
 - Démonstrations : convergence décroissante, effet de niveau vs croissance, (in)efficience dynamique
+
+### Marché du travail — WS–PS & NAIRU
+- Courbe WS (fixation des salaires, pouvoir de négociation b, sensibilité k) et courbe PS (prix, marge μ, productivité A)
+- Détermination du chômage structurel u_n (NAIRU), en amont de la courbe de Phillips et de l'OG-DG
+- Curseurs : μ, b, k, A
+- Chocs : pétrolier (marge μ +10 pts), politique de l'emploi (b −3 pts), progrès technique (A +6 %)
+
+### Règle de Taylor & ZLB (IS-MP-IA)
+- Règle i = r* + π + φ_π(π − π*) + φ_y·écart de production, avec contrainte du taux zéro (ZLB)
+- Curseurs : π, π*, φ_π, φ_y, écart de production
+- Chocs : demande (écart −3 pts), pétrolier (π +2 pts), désinflation (π −3 pts)
+- Démonstrations : principe de Taylor (φ_π > 1), spirale déflationniste au ZLB, crédibilité et anticipations
+
+### Équation de Domar (croissance au fil du rasoir)
+- Deux trajectoires exponentielles : capacité (g = s·σ) contre demande (g_d)
+- Curseurs : s, σ (productivité du capital), g_d
+- Chocs : épargne (s +5 pts), efficacité de l'investissement (σ +0,05), relance de la demande (g_d +1 pt)
+- Démonstrations : condition de soutenabilité g_d = s·σ, paradoxe de l'épargne, divergentes de Harrod-Domar
+
+### Modèle AK / Romer (croissance endogène)
+- Y = A·K : rendements constants, g = sA − δ + θ·s_R — l'épargne et la R&D changent la pente, pas seulement le niveau
+- Curseurs : s, A, δ, s_R (effort de R&D), θ (efficacité de la R&D)
+- Chocs : épargne (s +5 pts), innovation (A +0,03), effort de R&D (s_R +3 pts)
+- Démonstrations : contraste avec Solow (pas de convergence), non-rivalité des idées, justification des politiques de R&D
 
 ## Fonctionnalités transverses
 1. **Graphique en temps réel** (SVG dynamique) : courbes, équilibres initial/impact/final recalculés à chaque mouvement de curseur
@@ -53,6 +77,10 @@ src/
     ogdg.js        # moteur OG-DG
     phillips.js    # moteur courbe de Phillips (spirale inflation-chômage)
     solow.js       # moteur Solow (état régulier, règle d'or)
+    nairu.js       # moteur WS–PS & NAIRU (chômage structurel)
+    taylor.js      # moteur règle de Taylor & ZLB
+    domar.js       # moteur Harrod-Domar (capacité vs demande)
+    akromer.js     # moteur AK / Romer (croissance endogène)
     analysis.js    # générateur de la chaîne causale rédigée
     markdown.jsx   # moteur de rendu Markdown minimal
   data/
@@ -62,6 +90,10 @@ src/
     OGDGChart.jsx  # graphique SVG OG-DG
     PhillipsChart.jsx # graphique SVG courbe de Phillips
     SolowChart.jsx    # graphique SVG Solow
+    NairuChart.jsx # graphique SVG WS–PS
+    TaylorChart.jsx   # graphique SVG règle de Taylor & ZLB
+    DomarChart.jsx    # graphique SVG Harrod-Domar
+    AkChart.jsx       # graphique SVG AK / Romer
     DynamicsChart.jsx
     ControlPanel.jsx, AnalysisPanel.jsx, ClashPanel.jsx, Controls.jsx
   App.jsx          # état global, sélection de modèle, câblage

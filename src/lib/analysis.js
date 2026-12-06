@@ -2,6 +2,10 @@ import { islmSolve, islmBaseline, ISLM_DEFAULTS } from './islm.js';
 import { ogdgSolve, ogdgBaseline } from './ogdg.js';
 import { phillipsSolve, PHILLIPS_DEFAULTS } from './phillips.js';
 import { solowSolve, solowPath, solowBaselineK, SOLOW_DEFAULTS } from './solow.js';
+import { nairuSolve, nairuPath, nairuBaseline, NAIRU_DEFAULTS } from './nairu.js';
+import { taylorSolve, taylorPath, TAYLOR_DEFAULTS } from './taylor.js';
+import { domarSolve, domarBaselineG, DOMAR_DEFAULTS } from './domar.js';
+import { akSolve, AK_DEFAULTS } from './akromer.js';
 
 const pct = (v) => (v * 100).toFixed(1) + ' %';
 const f0 = (v) => Math.round(v).toLocaleString('fr-FR');
@@ -18,6 +22,10 @@ export function buildAnalysis(model, shock, params) {
   if (model === 'islm') return buildISLM(shock, params);
   if (model === 'phillips') return buildPhillips(shock, params);
   if (model === 'solow') return buildSolow(shock, params);
+  if (model === 'nairu') return buildNairu(shock, params);
+  if (model === 'taylor') return buildTaylor(shock, params);
+  if (model === 'domar') return buildDomar(shock, params);
+  if (model === 'akromer') return buildAkRomer(shock, params);
   return buildOGDG(shock, params);
 }
 
@@ -362,6 +370,192 @@ function buildSolow(shock, p) {
 
   return {
     resume: `Choc : ${shockName} (α = ${f2(p.alpha)}, s = ${(p.s * 100).toFixed(0)} %) — l'économie converge de k = ${f2(k0)} vers k* = ${f2(s.kStar)}.`,
+    steps,
+  };
+}
+
+function buildNairu(shock, p) {
+  const s = nairuSolve(p);
+  const base = nairuSolve({ ...NAIRU_DEFAULTS });
+  const steps = [];
+
+  const shockName = shock === 'petrolier' ? 'hausse des marges/coûts (choc pétrolier)'
+    : shock === 'emploi' ? "politique de l'emploi (réduction du pouvoir de fixation des salaires)"
+    : 'progrès technique';
+
+  if (!shock) {
+    return {
+      resume: `Équilibre du marché du travail : WS croise PS en u_n = ${f2(s.uN)} %, le NAIRU. Déclenchez un choc pour déplacer les courbes et lire le nouvel équilibre.`,
+      steps: [
+        { titre: 'Structure du modèle', texte: `La courbe WS (fixation des salaires) décroît avec le chômage : moins de tensions = moins de pouvoir de négociation. La courbe PS (fixation des prix) est horizontale au salaire réel permis par la productivité et la marge : W/P = A/(1+μ) = ${f2(s.wPS)} avec μ = ${(p.mu * 100).toFixed(0)} %.` },
+        { titre: 'NAIRU', texte: `L’intersection détermine u_n = ${f2(s.uN)} % : le taux de chômage compatible avec une inflation stable. Tout u < u_n crée des tensions salariales (inflation croissante), tout u > u_n une désinflation.` },
+      ],
+    };
+  }
+
+  steps.push({
+    titre: "1. Effet d'impact",
+    texte: shock === 'petrolier'
+      ? `Le choc pétrolier renchérit les coûts : les firmes relèvent leur marge (μ : ${(NAIRU_DEFAULTS.mu * 100).toFixed(0)} % → ${(p.mu * 100).toFixed(0)} %), la courbe PS glisse vers le bas (W/P : ${f2(base.wPS)} → ${f2(s.wPS)}).`
+      : shock === 'emploi'
+        ? `La politique de l’emploi (réforme du marché du travail, modération salariale) abaisse la courbe WS (b : ${f2(NAIRU_DEFAULTS.b)} → ${f2(p.b)}).`
+        : `Le progrès technique élève la productivité (A : ${f2(NAIRU_DEFAULTS.Al)} → ${f2(p.Al)}) : la courbe PS monte (W/P : ${f2(base.wPS)} → ${f2(s.wPS)}).`,
+  });
+  steps.push({
+    titre: '2. Déséquilibre sur les marchés',
+    texte: `Au chômage initial (${f2(base.uN)} %), l’écart entre salaire exigé (WS) et salaire permis (PS) est de ${f2(Math.abs(s.ws(base.uN) - s.wPS))} : ${shock === 'emploi' || shock === 'technologie' ? 'le salaire permis excède le salaire exigé — embauches, tensions sur le marché du travail' : 'le salaire exigé excède le salaire permis — licenciements, montée du chômage'}.`,
+  });
+  steps.push({
+    titre: "3. Mécanisme d'ajustement",
+    texte: `Le chômage se déplace jusqu’à réaligner WS et PS : trajectoire de convergence de ${f2(base.uN)} % vers u_n = ${f2(s.uN)} % (${s.uN > base.uN ? 'montée du chômage d’équilibre' : 'baisse du chômage d’équilibre'}), visible dans la dynamique — la boucle salaires-prix accompagne le réalignement.`,
+  });
+  steps.push({
+    titre: '4. Nouvel équilibre',
+    texte: `Nouveau NAIRU : u_n = ${f2(base.uN)} % → ${f2(s.uN)} %. ${s.uN > base.uN ? 'Le choc a durablement dégradé le marché du travail : c’est le cas français après 1974.' : 'Le choc a durablement amélioré le NAIRU : politiques structurelles (formation, flexibilité, modération des marges) seules peuvent le déplacer.'}`,
+  });
+
+  return {
+    resume: `Choc : ${shockName} — le NAIRU passe de ${f2(base.uN)} % à ${f2(s.uN)} %.`,
+    steps,
+  };
+}
+
+function buildTaylor(shock, p) {
+  const s = taylorSolve(p);
+  const base = taylorSolve({ ...TAYLOR_DEFAULTS });
+  const steps = [];
+
+  const shockName = shock === 'demande' ? 'choc de demande négatif' : shock === 'petrolier' ? 'choc pétrolier (inflation)' : 'désinflation';
+
+  if (!shock) {
+    return {
+      resume: `La règle prescrit i = ${f2(s.iEff)} % (taux réel ${f2(s.r)} %) pour π = ${f2(p.pi)} %, aligné sur la cible. Déclenchez un choc pour voir la réaction de la banque centrale — et ses limites au ZLB.`,
+      steps: [
+        { titre: 'Structure de la règle', texte: `i = r* + π + φ_π(π − π*) + φ_y(y − y*), avec r* = ${f2(p.rStar)} %, π* = ${f2(p.piStar)} %, φ_π = ${f2(p.phiPi)} > 1 (principe de Taylor : le taux réel doit monter quand l’inflation monte) et φ_y = ${f2(p.phiY)}.` },
+        { titre: 'ZLB (zero lower bound)', texte: `Le taux nominal ne peut pas descendre sous 0 : pour π < π_ZLB = ${f2(s.piZLB)} %, la règle voudrait des taux négatifs — la politique monétaire est contrainte et le taux réel reste trop élevé.` },
+      ],
+    };
+  }
+
+  steps.push({
+    titre: "1. Effet d'impact",
+    texte: shock === 'demande'
+      ? `Le choc de demande creuse l’écart de production (y − y* = ${f2(p.gap)} pts) : la règle prescrirait i = ${f2(s.i0)} %.`
+      : shock === 'petrolier'
+        ? `Le choc pétrolier porte l’inflation à π = ${f2(p.pi)} % (cible ${f2(p.piStar)} %) : la règle prescrit i = ${f2(s.iEff)} %, soit un taux réel r = ${f2(s.r)} %.`
+        : `La désinflation porte π à ${f2(p.pi)} % : la règle prescrirait i = ${f2(s.i0)} %.`,
+  });
+  steps.push({
+    titre: '2. Déséquilibre',
+    texte: s.zlbBind
+      ? `La valeur prescrite (${f2(s.i0)} %) est négative : impossible. Le taux est bloqué à 0 et le taux réel r = i − π = ${f2(s.r)} % reste bien trop élevé pour la situation — la politique monétaire perd son canal principal.`
+      : `Le taux réel obtenue (r = ${f2(s.r)} %) ${s.r > base.r ? 'restreint' : 'stimule'} la demande : la politique monétaire joue son rôle contra-cyclique.`,
+  });
+  steps.push({
+    titre: "3. Mécanisme d'ajustement",
+    texte: s.zlbBind
+      ? `Sans baisse des taux possible, l’économie risque la spirale déflationniste (π ↓ ⇒ r réel ↑ ⇒ y ↓ ⇒ π ↓…). La banque centrale doit recourir aux instruments non conventionnels : forward guidance, QE, taux négatifs (dans la limite du cash).`
+      : `Le canal des taux opère : i ${s.iEff > base.iEff ? '↑' : '↓'} ⇒ investissement et consommation durables ${s.iEff > base.iEff ? 'se contractent' : 'reprennent'} ⇒ l’écart de production se referme et π converge vers π* = ${f2(p.piStar)} %.`,
+  });
+  steps.push({
+    titre: '4. Nouvel équilibre',
+    texte: s.zlbBind
+      ? `Tant que π < π_ZLB = ${f2(s.piZLB)} %, la banque centrale est en incapacité de respecter sa propre règle : c’est la situation de la zone euro et du Japon après 2014 — d’où le débat sur le relèvement de la cible d’inflation ou sur la coordination avec le budgétaire.`
+      : `Retour programmé à la cible : i convergera vers le niveau neutre r* + π* = ${f2(p.rStar + p.piStar)} % quand π = π* et y = y*. La règle discipline les anticipations — c’est son principal mérite (crédibilité, prévisibilité).`,
+  });
+
+  return {
+    resume: `Choc : ${shockName} — i prescrit ${s.zlbBind ? `BLOQUÉ au ZLB (règle : ${f2(s.i0)} %)` : `= ${f2(s.iEff)} %`} pour π = ${f2(p.pi)} %.`,
+    steps,
+  };
+}
+
+function buildDomar(shock, p) {
+  const s = domarSolve(p);
+  const base = domarSolve({ ...DOMAR_DEFAULTS });
+  const steps = [];
+
+  const shockName = shock === 'epargne' ? "hausse du taux d'épargne" : shock === 'productif' ? "gain d'efficacité de l'investissement" : 'relance de la demande';
+
+  if (!shock) {
+    return {
+      resume: `Croissance de la capacité : g = s·σ = ${(s.gC * 100).toFixed(1)} %/an contre demande ${f2(s.gd * 100)} %/an. Déclenchez un choc pour rompre — ou rapprocher — les deux trajectoires.`,
+      steps: [
+        { titre: "L'équation de Domar", texte: `Pour maintenir le plein emploi, la croissance de la demande doit égaler la croissance de la capacité : g = s·σ, avec s = ${(p.s * 100).toFixed(0)} % (taux d’épargne) et σ = ${f2(p.sigma)} (productivité du capital investi : production supplémentaire par unité d’investissement). Ici g = ${(s.gC * 100).toFixed(1)} %/an.` },
+        { titre: "Le rasoir de Domar", texte: `L’équilibre est « au fil du rasoir » : g_d = ${(s.gd * 100).toFixed(1)} % ${s.gap === 0 ? '= g_c : équilibre exact.' : s.gap > 0 ? `> g_c : écart de +${f2(s.gap * 100)} pt/an — tensions inflationnistes croissantes.` : `< g_c : écart de ${f2(s.gap * 100)} pt/an — sous-utilisation croissante (paradoxe de l’épargne).`}` },
+      ],
+    };
+  }
+
+  steps.push({
+    titre: "1. Effet d'impact",
+    texte: shock === 'epargne'
+      ? `Le taux d’épargne passe de ${(DOMAR_DEFAULTS.s * 100).toFixed(0)} % à ${(p.s * 100).toFixed(0)} % : la capacité croît désormais de ${(s.gC * 100).toFixed(1)} %/an (contre ${(base.gC * 100).toFixed(1)} %), sans que la demande suive.`
+      : shock === 'productif'
+        ? `L’efficacité de l’investissement passe à σ = ${f2(p.sigma)} : la capacité croît désormais de ${(s.gC * 100).toFixed(1)} %/an (contre ${(base.gC * 100).toFixed(1)} %), à épargne inchangée.`
+        : `La relance porte la croissance de la demande à ${f2(s.gd * 100)} %/an (contre ${f2(base.gd * 100)} %), sans toucher à la capacité (${(s.gC * 100).toFixed(1)} %/an).`,
+  });
+  steps.push({
+    titre: '2. Déséquilibre sur les marchés',
+    texte: `L’écart annuel entre demande et capacité est désormais de ${f2(s.gap * 100)} pt : ${s.gap > 0 ? 'la demande dépasse la capacité — inflation, importations, pression sur les facteurs.' : 'la demande est insuffisante — capacités inutilisées, chômage, découragement de l’investissement.'}`,
+  });
+  steps.push({
+    titre: "3. Mécanisme d'ajustement",
+    texte: `Les deux trajectoires divergent exponentiellement (${Math.abs(s.gap * 100).toFixed(1)} pt d’écart qui se cumule chaque année) : ${s.gap > 0 ? 'la hausse des prix et les importations corrigent transitoirement, mais au prix d’un déséquilibre extérieur.' : 'l’insuffisance de demande décourage l’investissement, ce qui réduit encore la croissance de la capacité — spirale récessive (Harrod).'}`,
+  });
+  steps.push({
+    titre: '4. Nouvel équilibre',
+    texte: `Condition de Domar : il faut g_d = s·σ = ${(s.gC * 100).toFixed(1)} %/an. ${s.gap > 0 ? 'C’est l’anti-keynéianisme paradoxal : trop d’épargne crée un besoin de demande toujours plus forte — l’économie doit « courir pour rester sur place ».' : 'La relance doit être calibrée exactement sur la croissance de la capacité : ni plus (inflation), ni moins (récession) — d’où le pessimisme de Domar sur la stabilité du capitalisme.'}`,
+  });
+
+  return {
+    resume: `Choc : ${shockName} — écart demande/capacité : ${f2(s.gap * 100)} pt/an (g_c = ${(s.gC * 100).toFixed(1)} %, g_d = ${f2(s.gd * 100)} %).`,
+    steps,
+  };
+}
+
+function buildAkRomer(shock, p) {
+  const s = akSolve(p);
+  const base = akSolve({ ...AK_DEFAULTS });
+  const steps = [];
+
+  const shockName = shock === 'epargne' ? "hausse du taux d'épargne" : shock === 'innovation' ? 'progrès technologique (A)' : 'effort de R&D (Romer)';
+
+  if (!shock) {
+    return {
+      resume: `Croissance endogène : g = sA − δ + θ·s_R = ${(s.g * 100).toFixed(1)} %/an, en progression constante — l’épargne et la recherche affectent le taux de croissance lui-même, pas seulement son niveau.`,
+      steps: [
+        { titre: 'Le modèle AK', texte: `Y = A·K : rendements constants du capital (pas de décroissance) — l’accumulation auto-entretient la croissance. Taux de croissance : g = sA − δ = ${f2(s.gSolowTerm * 100)} %/an ici, auquel s’ajoute le terme de Romer.` },
+        { titre: 'Le terme de Romer', texte: `Les idées produites par le secteur de R&D (part s_R = ${(p.sR * 100).toFixed(0)} % de la population, productivité θ = ${f2(p.theta)}) ajoutent θ·s_R = ${f2(s.gRomerTerm * 100)} pt de croissance permanente. Les idées sont non rivales : une découverte profite à tous — source de rendements croissants agrégés.` },
+      ],
+    };
+  }
+
+  steps.push({
+    titre: "1. Effet d'impact",
+    texte: shock === 'epargne'
+      ? `Le taux d’épargne passe de ${(AK_DEFAULTS.s * 100).toFixed(0)} % à ${(p.s * 100).toFixed(0)} % : dans AK, sans rendements décroissants pour l’éponger, ce surplus accroît le taux de croissance lui-même : g : ${(base.g * 100).toFixed(1)} % → ${(s.g * 100).toFixed(1)} %/an, de façon PERMANENTE.`
+      : shock === 'innovation'
+        ? `La productivité du modèle AK monte (A : ${f2(AK_DEFAULTS.A)} → ${f2(p.A)}) : g passe de ${(base.g * 100).toFixed(1)} % à ${(s.g * 100).toFixed(1)} %/an de façon permanente — chaque unité de capital produit davantage pour toujours.`
+        : `L’effort de R&D monte (s_R : ${(AK_DEFAULTS.sR * 100).toFixed(0)} % → ${(p.sR * 100).toFixed(0)} %) : le terme de Romer porte g de ${(base.g * 100).toFixed(1)} % à ${(s.g * 100).toFixed(1)} %/an — un investissement en idées, non en machines.`,
+  });
+  steps.push({
+    titre: '2. Divergence des trajectoires',
+    texte: `L’écart de croissance (${f2((s.g - base.g) * 100)} pt/an) se cumule : après 40 périodes, le PIB est multiplié par ${f2(s.path[s.T].y / 100)} contre ${f2(base.path[base.T].y / 100)} pour l’économie de référence. Contrairement à Solow, il n’y a ni convergence ni plafond.`,
+  });
+  steps.push({
+    titre: "3. Mécanisme d'auto-entretien",
+    texte: shock === 'rd'
+      ? `La boucle Romer : plus de chercheurs ⇒ plus d’idées ⇒ A monte ⇒ production plus forte ⇒ davantage de ressources pour la recherche — cercle vertueux de la croissance endogène (non-rivalité des idées, externalités de savoir).`
+      : `La boucle AK : plus de capital ⇒ plus de production ⇒ plus d’épargne investie — sans rendements décroissants pour briser la boucle. ${shock === 'epargne' ? 'C’est la différence fondamentale avec Solow : ici l’épargne change la PENTE de la trajectoire.' : 'Le choc de productivité change la pente, pas seulement le niveau.'}`,
+  });
+  steps.push({
+    titre: '4. Nouvel équilibre — implications',
+    texte: `Croissance durablement ${(s.g * 100).toFixed(1)} %/an. Implication de politique économique : ${shock === 'rd' ? 'les externalités de la recherche justifient subventions à la R&D, brevets, enseignement supérieur — le marché sous-investit en idées.' : 'dans AK/Romer, les choix d’aujourd’hui (épargne, innovation, éducation) déterminent le taux de croissance de demain — il n’y a pas d’état régulier qui absolve la politique économique.'}`,
+  });
+
+  return {
+    resume: `Choc : ${shockName} — g : ${(base.g * 100).toFixed(1)} % → ${(s.g * 100).toFixed(1)} %/an (effet PERMANENT sur le taux de croissance).`,
     steps,
   };
 }
