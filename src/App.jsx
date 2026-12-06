@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { MODELS, MODEL_MAP, ROW_LABELS } from './models/index.js';
+import { makeDefi, scoreDefi } from './models/defi.js';
+import DefiOverlay from './components/DefiOverlay.jsx';
 import ControlPanel from './components/ControlPanel.jsx';
 import AnalysisPanel from './components/AnalysisPanel.jsx';
 import ClashPanel from './components/ClashPanel.jsx';
@@ -11,6 +13,10 @@ const ROWS = [1, 2];
 export default function App() {
   const [model, setModel] = useState('islm');
   const [states, setStates] = useState(() => Object.fromEntries(MODELS.map((m) => [m.key, { params: { ...m.defaults }, shock: null }])));
+  const [defi, setDefi] = useState(null);
+  const [defiAnswers, setDefiAnswers] = useState({});
+  const [defiResult, setDefiResult] = useState(null);
+  const [defiErrors, setDefiErrors] = useState([]);
 
   const config = MODEL_MAP[model];
   const state = states[model];
@@ -22,6 +28,7 @@ export default function App() {
   };
 
   const onShock = (type) => {
+    setDefiErrors([]);
     setStates((s) => ({
       ...s,
       [model]: { params: config.applyShock(s[model].params, type), shock: type },
@@ -31,6 +38,7 @@ export default function App() {
   const onPreset = (key) => {
     const preset = config.PRESETS && config.PRESETS[key];
     if (!preset) return;
+    setDefiErrors([]);
     setStates((s) => ({
       ...s,
       [model]: { params: { ...s[model].params, h: preset.h, regime: 'ferme' }, shock: s[model].shock },
@@ -38,7 +46,33 @@ export default function App() {
   };
 
   const onReset = () => {
+    setDefiErrors([]);
     setStates((s) => ({ ...s, [model]: { params: { ...config.defaults }, shock: null } }));
+  };
+
+  const launchDefi = () => {
+    setDefiErrors([]);
+    setDefiAnswers({});
+    setDefiResult(null);
+    setDefi(makeDefi(MODELS[Math.floor(Math.random() * MODELS.length)]));
+  };
+
+  const closeDefi = () => {
+    setDefi(null);
+    setDefiAnswers({});
+    setDefiResult(null);
+  };
+
+  const validateDefi = () => {
+    if (!defi) return;
+    const result = scoreDefi(defi, defiAnswers);
+    const cfg = MODEL_MAP[defi.modelKey];
+    const shocked = cfg.applyShock({ ...defi.params }, defi.shock);
+    if (defi.modelKey === 'phillips') shocked.t = 12;
+    setStates((s) => ({ ...s, [defi.modelKey]: { params: shocked, shock: defi.shock } }));
+    setModel(defi.modelKey);
+    setDefiErrors(result.wrong.map((i) => defi.items[i].etape));
+    setDefiResult(result);
   };
 
   const onFullReset = () => {
@@ -64,13 +98,23 @@ export default function App() {
   return (
     <ErrorBoundary onReset={onFullReset}>
     <div className="mx-auto max-w-[1500px] px-4 py-6">
-      <header className="mb-5">
-        <h1 className="text-2xl font-black tracking-tight text-white">
-          Macro Prépa Lab <span className="text-amber-400">— simulateur interactif</span>
-        </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 8 modèles, de IS-LM-BP à la croissance endogène.
-        </p>
+      <header className="mb-5 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-white">
+            Macro Prépa Lab <span className="text-amber-400">— simulateur interactif</span>
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 8 modèles, de IS-LM-BP à la croissance endogène.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={launchDefi}
+          title="Tirage aléatoire : prédisez les effets d'un choc avant de voir la correction"
+          className="shrink-0 rounded-lg border border-slate-800 px-3 py-1.5 text-[12px] text-slate-500 transition-colors hover:border-amber-500/40 hover:text-amber-300"
+        >
+          🎯 Défi khôlle
+        </button>
       </header>
 
       {ROWS.map((row) => (
@@ -83,7 +127,10 @@ export default function App() {
               <button
                 key={m.key}
                 type="button"
-                onClick={() => setModel(m.key)}
+                onClick={() => {
+                setDefiErrors([]);
+                setModel(m.key);
+              }}
                 className={`rounded-xl border px-4 py-2.5 text-left transition-colors ${
                   model === m.key
                     ? 'border-amber-500/60 bg-amber-500/10'
@@ -128,10 +175,20 @@ export default function App() {
         </div>
 
         <div className="space-y-5">
-          <AnalysisPanel analysis={analysis} model={model} />
+          <AnalysisPanel analysis={analysis} model={model} highlight={defiErrors} />
           <ClashPanel debates={config.DEBATES} />
         </div>
       </div>
+
+      <DefiOverlay
+        defi={defi}
+        answers={defiAnswers}
+        result={defiResult}
+        onAnswer={(i, sgn) => setDefiAnswers((a) => ({ ...a, [i]: sgn }))}
+        onValidate={validateDefi}
+        onNew={launchDefi}
+        onClose={closeDefi}
+      />
     </div>
     </ErrorBoundary>
   );

@@ -74,6 +74,7 @@ Chaque modèle est **auto-contenu dans un fichier** `src/models/<modele>.js` qui
 2. **Dynamique d'ajustement** (Recharts) : trajectoire de Y, r ou π vers le nouvel équilibre
 3. **Panneau « Analyse rédigée »** : chaîne causale en quatre étapes (effet d'impact → déséquilibre sur les marchés → mécanisme d'ajustement → nouvel équilibre), générée par `buildAnalysis` avec les valeurs calculées
 4. **« Clash des courants »** : pour chaque modèle, un tableau de débats `DEBATES` (`{ school, authors, stance, mechanism }`) restitue la position de chaque école sur le choc sélectionné (4 écoles pour IS-LM-BP, OG-DG et Phillips, 3 pour les autres), avec **import d'un fichier Markdown personnel** (`.md`, `.markdown`, `.txt`) pour enrichir les notes
+5. **🎯 Défi khôlle** (discret, bouton en haut à droite) : tirage aléatoire d'un modèle (régime compris), d'un choc et de 3 variables clés ; graphique et chaîne causale masqués, vous cochez ↑ / ↓ / = pour chaque variable, puis la correction s'affiche avec score, verdict par variable et surlignage rouge de l'étape de la chaîne causale où le signe est erroné (logique dans `src/models/defi.js`)
 
 ## Lancement
 
