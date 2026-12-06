@@ -12,6 +12,7 @@ import ControlPanel from './components/ControlPanel.jsx';
 import AnalysisPanel from './components/AnalysisPanel.jsx';
 import ClashPanel from './components/ClashPanel.jsx';
 import DynamicsChart from './components/DynamicsChart.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 const MODELS = [
   { key: 'islm', label: 'IS-LM-BP', sub: 'Économie ouverte — Mundell-Fleming' },
@@ -113,7 +114,16 @@ export default function App() {
 
   const activeModel = MODELS.find((m) => m.key === model);
 
+  const onFullReset = () => {
+    setIslm(ISLM_DEFAULTS);
+    setOgdg(OGDG_DEFAULTS);
+    setPhillips(PHILLIPS_DEFAULTS);
+    setSolow(SOLOW_DEFAULTS);
+    setShocks({ islm: null, ogdg: null, phillips: null, solow: null });
+  };
+
   return (
+    <ErrorBoundary onReset={onFullReset}>
     <div className="mx-auto max-w-[1500px] px-4 py-6">
       <header className="mb-5">
         <h1 className="text-2xl font-black tracking-tight text-white">
@@ -173,5 +183,6 @@ export default function App() {
         </div>
       </div>
     </div>
+    </ErrorBoundary>
   );
 }
