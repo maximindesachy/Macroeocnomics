@@ -18,6 +18,27 @@ const INDICATORS = [
 ];
 
 const CACHE_PREFIX = 'wb-og-';
+const WB_TIMEOUT = 8000;
+
+const FALLBACK_AS_OF = 'novembre 2026';
+const FALLBACK = {
+  'NY.GDP.MKTP.KD.ZG': { FRA: { value: 0.84, date: '2025' }, EMU: { value: 1.41, date: '2025' }, USA: { value: 2.16, date: '2025' } },
+  'FP.CPI.TOTL.ZG': { FRA: { value: 0.94, date: '2025' }, EMU: { value: 2.47, date: '2025' }, USA: { value: 2.95, date: '2024' } },
+  'SL.UEM.TOTL.ZS': { FRA: { value: 7.54, date: '2025' }, EMU: { value: 6.28, date: '2025' }, USA: { value: 4.2, date: '2025' } },
+  'NE.GDI.TOTL.ZS': { FRA: { value: 21.94, date: '2025' }, EMU: { value: 21.89, date: '2025' }, USA: { value: 21.53, date: '2024' } },
+  'GB.XPD.RSDV.GD.ZS': { FRA: { value: 2.18, date: '2023' }, EMU: { value: 2.29, date: '2023' }, USA: { value: 3.45, date: '2023' } },
+  'NE.EXP.GNFS.ZS': { FRA: { value: 33.39, date: '2025' }, EMU: { value: 48.57, date: '2025' }, USA: { value: 10.97, date: '2024' } },
+  'BN.CAB.XOKA.GD.ZS': { FRA: { value: -0.33, date: '2025' }, EMU: { value: null, date: null }, USA: { value: -3.83, date: '2025' } },
+  'NV.IND.MANF.ZS': { FRA: { value: 9.49, date: '2025' }, EMU: { value: 14.11, date: '2025' }, USA: { value: null, date: null } },
+};
+
+const fallbackSeries = (code) =>
+  Object.fromEntries(
+    COUNTRIES.map((c) => {
+      const f = (FALLBACK[code] && FALLBACK[code][c.code]) || { value: null, date: null };
+      return [c.code, { ...f, secours: true }];
+    })
+  );
 
 const fmt = (v) => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
@@ -26,7 +47,7 @@ const midpoint = (ind) => {
   return +(Math.round(raw / ind.step) * ind.step).toFixed(2);
 };
 
-async function fetchSeries(code) {
+export async function fetchSeries(code) {
   const cacheKey = CACHE_PREFIX + code;
   try {
     const hit = sessionStorage.getItem(cacheKey);
@@ -34,23 +55,33 @@ async function fetchSeries(code) {
   } catch (e) {
     /* cache indisponible : on passe par le réseau */
   }
-  const res = await fetch(`https://api.worldbank.org/v2/country/FRA;EMU;USA/indicator/${code}?format=json&mrv=3`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
-  const rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
-  const out = {};
-  for (const c of COUNTRIES) {
-    const mine = rows
-      .filter((r) => r.countryiso3code === c.code && r.value !== null && r.value !== undefined)
-      .sort((a, b) => Number(b.date) - Number(a.date));
-    out[c.code] = mine.length ? { value: mine[0].value, date: mine[0].date } : { value: null, date: null };
-  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), WB_TIMEOUT);
   try {
-    sessionStorage.setItem(cacheKey, JSON.stringify(out));
+    const res = await fetch(`https://api.worldbank.org/v2/country/FRA;EMU;USA/indicator/${code}?format=json&mrv=3`, {
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
+    const out = {};
+    for (const c of COUNTRIES) {
+      const mine = rows
+        .filter((r) => r.countryiso3code === c.code && r.value !== null && r.value !== undefined)
+        .sort((a, b) => Number(b.date) - Number(a.date));
+      out[c.code] = mine.length ? { value: mine[0].value, date: mine[0].date, secours: false } : { value: null, date: null, secours: false };
+    }
+    try {
+      sessionStorage.setItem(cacheKey, JSON.stringify(out));
+    } catch (e) {
+      /* stockage indisponible : les données restent en mémoire */
+    }
+    return out;
   } catch (e) {
-    /* stockage indisponible : les données restent en mémoire */
+    return fallbackSeries(code);
+  } finally {
+    clearTimeout(timer);
   }
-  return out;
 }
 
 export function Bars({ ind, series }) {
@@ -144,6 +175,7 @@ export default function OrdresDeGrandeur() {
   const fra = data[ind.code].FRA;
   const emu = data[ind.code].EMU;
   const usa = data[ind.code].USA;
+  const degraded = INDICATORS.some((i2) => COUNTRIES.some((c) => data[i2.code][c.code] && data[i2.code][c.code].secours));
 
   const sentence = (() => {
     const fmtC = (s) => (s && s.value !== null ? fmt(s.value) : 'donnée non disponible');
@@ -246,6 +278,22 @@ export default function OrdresDeGrandeur() {
 
   return (
     <section className="panel p-5">
+      {degraded && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-600/50 bg-amber-950/20 p-3">
+          <p className="text-[12.5px] leading-relaxed text-amber-200">
+            API Banque mondiale injoignable depuis votre réseau — affichage des valeurs de secours intégrées
+            (mise à jour : {FALLBACK_AS_OF}). Le quiz fonctionne normalement.
+          </p>
+          <button
+            type="button"
+            onClick={load}
+            className="shrink-0 rounded-lg border border-amber-600/60 px-3 py-1.5 text-[12px] font-semibold text-amber-200 hover:bg-amber-500/10"
+          >
+            Réessayer l'API
+          </button>
+        </div>
+      )}
+
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
           Question {qIdx + 1} / {INDICATORS.length} — {ind.label}
@@ -305,7 +353,9 @@ export default function OrdresDeGrandeur() {
               <span className="text-lg font-black text-sky-300">
                 {fra && fra.value !== null ? `${fmt(fra.value)} ${ind.unit}` : 'n.d.'}
               </span>
-              {fra && fra.date ? <span className="text-slate-500"> (année {fra.date})</span> : null}
+              {fra && fra.date ? (
+                <span className="text-slate-500"> (année {fra.date}{fra.secours ? ', valeur de secours' : ''})</span>
+              ) : null}
             </p>
             {fra && fra.value !== null && (
               <p className="mt-1 text-[13px]">
