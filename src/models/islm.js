@@ -16,8 +16,8 @@ export const X0 = 200;
 export const RSTAR = 5;
 
 export const ISLM_PRESETS = {
-  trappe: { label: 'Trappe à liquidité', sub: 'LM horizontale — monétaire inefficace', h: 2000 },
-  classique: { label: 'Cas classique', sub: 'LM verticale — éviction budgétaire quasi totale', h: 2 },
+  trappe: { label: 'Trappe à liquidité', sub: 'LM horizontale — monétaire inefficace', h: 2000, values: { h: 2000, regime: 'ferme' } },
+  classique: { label: 'Cas classique', sub: 'LM verticale — éviction budgétaire quasi totale', h: 2, values: { h: 2, regime: 'ferme' } },
 };
 
 const alphaOf = (c) => 1 / (1 - c);

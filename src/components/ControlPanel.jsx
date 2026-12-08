@@ -83,7 +83,6 @@ export default function ControlPanel({ config, params, setParams, onShock, onRes
       </div>
 
       {config.key === 'islm' && (
-        <>
           <RegimeToggle
             label="Régime"
             value={params.regime}
@@ -94,9 +93,9 @@ export default function ControlPanel({ config, params, setParams, onShock, onRes
               { key: 'ferme', label: 'Économie fermée (IS-LM)', sub: 'Sans BP : équilibre interne IS ∩ LM uniquement' },
             ]}
           />
-          <PresetButtons presets={config.PRESETS} onPreset={onPreset} />
-        </>
       )}
+
+      {config.PRESETS && <PresetButtons presets={config.PRESETS} onPreset={onPreset} />}
 
       {config.key === 'phillips' && (
         <>

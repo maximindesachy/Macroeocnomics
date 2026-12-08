@@ -33,7 +33,7 @@ export default function App() {
     if (!preset) return;
     setStates((s) => ({
       ...s,
-      [model]: { params: { ...s[model].params, h: preset.h, regime: 'ferme' }, shock: s[model].shock },
+      [model]: { params: { ...s[model].params, ...preset.values }, shock: s[model].shock },
     }));
   };
 
@@ -70,7 +70,7 @@ export default function App() {
             Macro Prépa Lab <span className="text-amber-400">— simulateur interactif</span>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 11 modèles, de IS-LM-BP à la comptabilité nationale.
+            Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 13 modèles, de IS-LM-BP au Tractable HANK.
           </p>
         </div>
       </header>

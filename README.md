@@ -19,7 +19,7 @@ Chaque modèle est **auto-contenu dans un fichier** `src/models/<modele>.js` qui
 
 ## Modèles disponibles
 
-### Court & moyen terme — fluctuations, emploi & inflation
+### Court & moyen terme : fluctuations, emploi & inflation
 
 **1. IS-LM-BP (Mundell-Fleming)**
 - Trois modes : **changes flottants** (résolution conjointe IS-LM-BP), **changes fixes** (la BP épingle la production, Meff endogène), **économie fermée (IS-LM)** — la droite BP est masquée et l'équilibre est IS ∩ LM
@@ -50,19 +50,34 @@ Chaque modèle est **auto-contenu dans un fichier** `src/models/<modele>.js` qui
 - **Régime 3 — Anticipations rationnelles** (Lucas) : case « Politique anticipée » — si la politique est anticipée, la courbe se verticalise immédiatement (π = π₀ + β(u_n − u_target) + ν), proposition de politique ineffective (Sargent-Wallace)
 - Curseurs : u cible, β, λ, u_n, ν ; chocs : relance, rigueur/désinflation, pétrolier
 
-### Long terme — croissance & soutenabilité budgétaire
+**6. Cycles réels (RBC — Kydland & Prescott)**
+- Graphique : fonctions de réponse impulsionnelle sur 25 trimestres, en écart relatif à l'état stationnaire (%), de 4 variables — PIB Y, Consommation C, Investissement I (bien plus volatil que Y) et Heures travaillées N
+- Curseurs : persistance du choc technologique ρ (0,50–0,98), élasticité de Frisch η (0,2–2), part du capital α (0,25–0,45) ; solution à anticipations rationnelles par résolution d'un système linéaire (condition terminale sur le sentier d'équilibre)
+- Chocs : **choc technologique positif** (+1 % PGF : N ↑ par substitution intertemporelle, I ↑ fortement, C lissée), **choc technologique négatif** (récession d'offre pure), **choc monétaire expansif** (test de neutralité : toutes les courbes réelles restent strictement plates à 0 % — super-neutralité)
+- Débats : Nouveaux Classiques/RBC (Kydland-Prescott), Nouveaux Keynésiens (Mankiw, Woodford), Post-Keynésiens (primat de la demande effective)
 
-**6. Solow**
+**7. TANK / Tractable HANK (à la Bilbiie)**
+- Emboîtement RANK → TANK → Tractable HANK avec multiplicateur d'amplification borné et stable m = 1/(1 − 0,85·λ − 0,25·σ) ∈ [1 ; 4,17] ; économie sur 20 trimestres
+- Graphique : consommation C décomposée en **canal direct** (substitution intertemporelle des ménages ricardiens, ∝ 1−λ) et **canal indirect** (effet revenu d'équilibre général via emploi/salaires, ∝ λ·m — nul en RANK, dominant dès que λ et σ montent), plus l'inflation π
+- Préréglages : **Mode RANK** (λ = 0, σ = 0), **Mode TANK** (λ = 0,35, σ = 0), **Mode Tractable HANK** (λ = 0,35, σ = 0,60)
+- Curseurs : part de ménages Hand-to-Mouth λ (0–0,60), risque de chômage / épargne de précaution σ (0–1), pente NKPC κ (0,05–0,50), réaction de Taylor φ_π (1,10–3,00)
+- Chocs : **monétaire expansif** (−100 pdb), **transfert budgétaire ciblé** (effet rigoureusement nul en RANK, multiplicateur élevé en TANK/HANK), **choc d'incertitude** (contraction par épargne de précaution dès que σ > 0)
+- Débats : RANK/Nouvelle Synthèse (Woodford, Galí), TANK (Galí, López-Salido & Vallés), Tractable & Quantitative HANK (Bilbiie ; Kaplan, Moll & Violante)
+
+
+### Long terme : croissance & soutenabilité budgétaire
+
+**8. Solow**
 - f(k) = A·k^α, s·f(k), droite (n+δ)k, état régulier k*, règle d'or
 - Curseurs : s, α, n, δ, A ; chocs : épargne, démographique, **pétrolier** (A ×0,90)
 - Effet de niveau (pas de taux de croissance long) vs convergence décroissante
 
-**7. Croissance endogène (AK & Romer)**
+**9. Croissance endogène (AK & Romer)**
 - Graphique : taux de croissance g_Y en fonction du taux d'épargne s ; g = (sA − δ)/(1 − φ)
 - Curseurs : `s`, productivité `A`, intensité des externalités de connaissance `φ`, dépréciation `δ`
 - Chocs : **subvention R&D / éducation** (A ↑), **hausse permanente de l'épargne** (s ↑) — contrairement à Solow, la croissance de long terme s'élève durablement ; comparaison avec la courbe sans externalité (φ = 0)
 
-**8. Dynamique de la dette publique (équation de Domar)**
+**10. Dynamique de la dette publique (équation de Domar)**
 - Trajectoire sur 25 ans de b_t selon Δb_t = (r − g)·b_{t−1} − s_p, avec repère de Maastricht (60 %)
 - Curseurs : r, g, solde primaire s_p (en % du PIB), dette initiale b₀
 - Chocs : **remontée des taux** (r +1,5 pt), **plan de relance** (s_p −2 pts), **consolidation** (s_p +2 pts)
@@ -72,23 +87,24 @@ Chaque modèle est **auto-contenu dans un fichier** `src/models/<modele>.js` qui
 
 Trois modèles inspirés de la conférence INET « Economics in Crisis » (King's College, 2010) : la finance comme source endogène d'instabilité, puis la lecture comptable des crises.
 
-**9. Cycle de Minsky (instabilité financière endogène)**
+**11. Cycle de Minsky (instabilité financière endogène)**
 - Simulation sur 30 périodes du prix des actifs P, du levier privé L et de la croissance g ; classification hedge → spéculatif → Ponzi par la couverture cash-flow/service de la dette, ligne verticale rouge au « Moment Minsky » (krach endogène)
 - Curseurs : aversion initiale au risque `a`, réflexivité crédit ↔ prix des actifs `κ`, taux directeur `i`
 - Chocs : **période de calme prolongé** (euphorie financière : la stabilité fait migrer le financement vers le Ponzi jusqu'au krach), **prêteur en dernier ressort** (krach amorti, mais aléa moral)
 - Débats : Fama (efficience) vs Minsky/Kindleberger (cycles endogènes) vs Soros (réflexivité)
 
-**10. Récession de bilan (Richard Koo)**
+**12. Récession de bilan (Richard Koo)**
 - Graphique double : affectation de l'épargne privée S entre investissement I, désendettement des bilans et absorption par le déficit public (barres empilées) + trajectoire du PIB
 - Curseurs : ampleur du choc sur la valeur des actifs, vitesse de désendettement `v`, solde budgétaire (T − G)
 - Chocs : **éclatement d'une bulle d'actifs** (bascule vers la minimisation de la dette : I s'effondre quel que soit le taux, l'épargne fuit la circulation), **austérité budgétaire prématurée** (effondrement du PIB même à taux 0 %, leçon de 1937 et 2011)
 - Débats : Monétarisme / Nouvelle Synthèse vs Koo vs SFC (Godley-Lavoie)
 
-**11. Soldes sectoriels & SFC (Wynne Godley)**
+**13. Soldes sectoriels & SFC (Wynne Godley)**
 - Identité comptable fondamentale (S − I)/Y + (T − G)/Y + (M − X)/Y = 0 : barres empilées signées des trois soldes (somme identiquement nulle) + courbe d'ajustement du PIB Y quand les cibles des secteurs sont incompatibles
 - Curseurs : épargne nette privée cible (S − I)/Y, solde courant (X − M)/Y, cible de solde budgétaire (T − G)/Y
 - Scénarios : **désendettement privé + austérité (zone euro 2010–2012)** — l'impossibilité comptable d'avoir tous les secteurs en excédent se règle par la contraction du revenu (Y ≈ −10 %) ; **modèle mercantiliste** — l'excédent courant permet budget quasi équilibré et épargne privée positive, au détriment des partenaires
 - Débats : SFC (Godley) vs Ordolibéralisme / Maastricht (norme uniforme −3 %) vs équivalence ricardienne (Barro)
+
 
 ## Fonctionnalités transverses
 
@@ -127,10 +143,14 @@ src/
     minsky.js        # cycle de Minsky (instabilité financière endogène)
     bilan.js         # récession de bilan (Richard Koo)
     sfc.js           # soldes sectoriels & SFC (Wynne Godley)
+    rbc.js           # cycles réels (Kydland & Prescott)
+    hank.js          # TANK / Tractable HANK (Bilbiie)
+    linalg.js        # solveur linéaire (anticipations rationnelles)
   components/
     ISLMChart.jsx, OGDGChart.jsx, PhillipsChart.jsx, SolowChart.jsx
     WspsChart.jsx, IsmpChart.jsx, DetteChart.jsx, CroissanceChart.jsx
     MinskyChart.jsx, BilanChart.jsx, SfcChart.jsx
+    RbcChart.jsx, HankChart.jsx
     DynamicsChart.jsx
     ControlPanel.jsx (curseurs + chocs + régimes + presets, déclaratifs)
     AnalysisPanel.jsx, ClashPanel.jsx, Controls.jsx, ErrorBoundary.jsx
