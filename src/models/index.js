@@ -23,23 +23,26 @@ import BilanChart from '../components/BilanChart.jsx';
 import SfcChart from '../components/SfcChart.jsx';
 
 export const MODELS = [
+  // Catégorie 1 — Court & moyen terme : fluctuations, emploi & inflation
   { ...IslmModel, row: 1, chart: ISLMChart },
+  { ...IsmpModel, row: 1, chart: IsmpChart },
   { ...OgdgModel, row: 1, chart: OGDGChart },
+  { ...WspsModel, row: 1, chart: WspsChart },
   { ...PhillipsModel, row: 1, chart: PhillipsChart },
-  { ...SolowModel, row: 1, chart: SolowChart },
-  { ...WspsModel, row: 2, chart: WspsChart },
-  { ...IsmpModel, row: 2, chart: IsmpChart },
-  { ...DetteModel, row: 2, chart: DetteChart },
+  // Catégorie 2 — Long terme : croissance & soutenabilité budgétaire
+  { ...SolowModel, row: 2, chart: SolowChart },
   { ...CroissanceModel, row: 2, chart: CroissanceChart },
+  { ...DetteModel, row: 2, chart: DetteChart },
+  // Catégorie 3 — Macroéconomie financière & déséquilibres sectoriels
   { ...MinskyModel, row: 3, chart: MinskyChart },
   { ...BilanModel, row: 3, chart: BilanChart },
   { ...SfcModel, row: 3, chart: SfcChart },
 ];
 
 export const ROW_LABELS = {
-  1: 'Équilibres & fluctuations',
-  2: 'Structurels : travail, monnaie, dette, croissance',
-  3: "Crises financières & comptabilité nationale (INET 2010)",
+  1: 'Court & moyen terme — fluctuations, emploi & inflation',
+  2: 'Long terme — croissance & soutenabilité budgétaire',
+  3: 'Macroéconomie financière & déséquilibres sectoriels',
 };
 
 export const MODEL_MAP = Object.fromEntries(MODELS.map((m) => [m.key, m]));

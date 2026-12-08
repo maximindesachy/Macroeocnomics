@@ -19,7 +19,7 @@ Chaque modèle est **auto-contenu dans un fichier** `src/models/<modele>.js` qui
 
 ## Modèles disponibles
 
-### Ligne 1 — Équilibres & fluctuations
+### Court & moyen terme — fluctuations, emploi & inflation
 
 **1. IS-LM-BP (Mundell-Fleming)**
 - Trois modes : **changes flottants** (résolution conjointe IS-LM-BP), **changes fixes** (la BP épingle la production, Meff endogène), **économie fermée (IS-LM)** — la droite BP est masquée et l'équilibre est IS ∩ LM
@@ -27,48 +27,48 @@ Chaque modèle est **auto-contenu dans un fichier** `src/models/<modele>.js` qui
 - Curseurs : `c`, `b`, `h` (sensibilité de la demande de monnaie), `G`, `M`, mobilité des capitaux `μ`
 - Chocs : **budgétaire** (ΔG = +60), **monétaire** (ΔM = +60), **pétrolier** (×1,15)
 
-**2. OG-DG (offre et demande globales)**
-- OG dérivée d'IS-LM, DG courte période (rigidité des prix réglable), OG de long terme verticale en Y*
-- Curseurs : `c`, `b`, rigidité des prix, `Y*`, `G`, `M`, horizon d'ajustement des anticipations Pe
-- Choc pétrolier = double choc d'offre : surajustement de Pe + amputation du potentiel → **stagflation** puis désinflation
-
-**3. Courbe de Phillips — 3 régimes**
-- **Régime 1 — Phillips originelle** (Samuelson-Solow) : arbitrage stable π = π₀ − β(u − u_n), la politique de la demande « achète » durablement de l'inflation contre du chômage
-- **Régime 2 — Anticipations adaptatives** (Friedman-Phelps) : boucle prix-salaires, révision λ des anticipations, montée le long de la flèche verticale vers u_n (accélérationnisme, ratio de sacrifice)
-- **Régime 3 — Anticipations rationnelles** (Lucas) : case « Politique anticipée » — si la politique est anticipée, la courbe se verticalise immédiatement (π = π₀ + β(u_n − u_target) + ν), proposition de politique ineffective (Sargent-Wallace)
-- Curseurs : u cible, β, λ, u_n, ν ; chocs : relance, rigueur/désinflation, pétrolier
-
-**4. Solow**
-- f(k) = A·k^α, s·f(k), droite (n+δ)k, état régulier k*, règle d'or
-- Curseurs : s, α, n, δ, A ; chocs : épargne, démographique, **pétrolier** (A ×0,90)
-- Effet de niveau (pas de taux de croissance long) vs convergence décroissante
-
-### Ligne 2 — Structurels : travail, monnaie, dette, croissance
-
-**5. WS-PS (marché du travail & NAIRU)**
-- Graphique : chômage u en abscisse, salaire réel W/P en ordonnée ; courbe WS croissante A(z − 0,02·u) et droite PS horizontale A/(1+μ)
-- Curseurs : pouvoir de négociation et indemnisation `z`, taux de marge `μ`, productivité `A`
-- Chocs : **réforme du marché du travail** (z ↓), **politique de concurrence** (μ ↓), **choc de productivité / pétrolier** (A ↓)
-- Sorties : chômage structurel u_n = (z − 1/(1+μ))/0,02 (NAIRU) et impact sur la production potentielle Y_n
-
-**6. IS-MP-IA (règle de Taylor & Nouvelle Synthèse)**
+**2. IS-MP-IA (règle de Taylor & Nouvelle Synthèse)**
 - Graphique : écart de production (Y − Y_n) en abscisse, taux d'intérêt réel r en ordonnée ; règle r = r* + φ_π(π − π*) + φ_y·gap
 - Curseurs : φ_π, φ_y, π*, π ; case **« Plancher zéro (ZLB) »** bloquant le taux nominal à 0 % (r_eff = max(règle, −π)) avec risque de spirale déflationniste
 - Chocs : demande négatif, offre inflationniste, bascule ZLB
 - Vérification du principe de Taylor (φ_π > 1) et de la stabilité de la Nouvelle Synthèse
 
-**7. Dynamique de la dette publique (équation de Domar)**
+**3. OG-DG (offre et demande globales)**
+- OG dérivée d'IS-LM, DG courte période (rigidité des prix réglable), OG de long terme verticale en Y*
+- Curseurs : `c`, `b`, rigidité des prix, `Y*`, `G`, `M`, horizon d'ajustement des anticipations Pe
+- Choc pétrolier = double choc d'offre : surajustement de Pe + amputation du potentiel → **stagflation** puis désinflation
+
+**4. WS-PS (marché du travail & NAIRU)**
+- Graphique : chômage u en abscisse, salaire réel W/P en ordonnée ; courbe WS croissante A(z − 0,02·u) et droite PS horizontale A/(1+μ)
+- Curseurs : pouvoir de négociation et indemnisation `z`, taux de marge `μ`, productivité `A`
+- Chocs : **réforme du marché du travail** (z ↓), **politique de concurrence** (μ ↓), **choc de productivité / pétrolier** (A ↓)
+- Sorties : chômage structurel u_n = (z − 1/(1+μ))/0,02 (NAIRU) et impact sur la production potentielle Y_n
+
+**5. Courbe de Phillips — 3 régimes**
+- **Régime 1 — Phillips originelle** (Samuelson-Solow) : arbitrage stable π = π₀ − β(u − u_n), la politique de la demande « achète » durablement de l'inflation contre du chômage
+- **Régime 2 — Anticipations adaptatives** (Friedman-Phelps) : boucle prix-salaires, révision λ des anticipations, montée le long de la flèche verticale vers u_n (accélérationnisme, ratio de sacrifice)
+- **Régime 3 — Anticipations rationnelles** (Lucas) : case « Politique anticipée » — si la politique est anticipée, la courbe se verticalise immédiatement (π = π₀ + β(u_n − u_target) + ν), proposition de politique ineffective (Sargent-Wallace)
+- Curseurs : u cible, β, λ, u_n, ν ; chocs : relance, rigueur/désinflation, pétrolier
+
+### Long terme — croissance & soutenabilité budgétaire
+
+**6. Solow**
+- f(k) = A·k^α, s·f(k), droite (n+δ)k, état régulier k*, règle d'or
+- Curseurs : s, α, n, δ, A ; chocs : épargne, démographique, **pétrolier** (A ×0,90)
+- Effet de niveau (pas de taux de croissance long) vs convergence décroissante
+
+**7. Croissance endogène (AK & Romer)**
+- Graphique : taux de croissance g_Y en fonction du taux d'épargne s ; g = (sA − δ)/(1 − φ)
+- Curseurs : `s`, productivité `A`, intensité des externalités de connaissance `φ`, dépréciation `δ`
+- Chocs : **subvention R&D / éducation** (A ↑), **hausse permanente de l'épargne** (s ↑) — contrairement à Solow, la croissance de long terme s'élève durablement ; comparaison avec la courbe sans externalité (φ = 0)
+
+**8. Dynamique de la dette publique (équation de Domar)**
 - Trajectoire sur 25 ans de b_t selon Δb_t = (r − g)·b_{t−1} − s_p, avec repère de Maastricht (60 %)
 - Curseurs : r, g, solde primaire s_p (en % du PIB), dette initiale b₀
 - Chocs : **remontée des taux** (r +1,5 pt), **plan de relance** (s_p −2 pts), **consolidation** (s_p +2 pts)
 - Sorties : solde primaire stabilisant **s_p\* = (r − g)·b₀** et diagnostic « effet boule de neige » vs « désendettement passif », horizon de doublement éventuel
 
-**8. Croissance endogène (AK & Romer)**
-- Graphique : taux de croissance g_Y en fonction du taux d'épargne s ; g = (sA − δ)/(1 − φ)
-- Curseurs : `s`, productivité `A`, intensité des externalités de connaissance `φ`, dépréciation `δ`
-- Chocs : **subvention R&D / éducation** (A ↑), **hausse permanente de l'épargne** (s ↑) — contrairement à Solow, la croissance de long terme s'élève durablement ; comparaison avec la courbe sans externalité (φ = 0)
-
-### Ligne 3 — Crises financières & comptabilité nationale (INET 2010)
+### Macroéconomie financière & déséquilibres sectoriels
 
 Trois modèles inspirés de la conférence INET « Economics in Crisis » (King's College, 2010) : la finance comme source endogène d'instabilité, puis la lecture comptable des crises.
 
