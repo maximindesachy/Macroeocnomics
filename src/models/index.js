@@ -11,6 +11,10 @@ import BilanModel from './bilan.js';
 import SfcModel from './sfc.js';
 import RbcModel from './rbc.js';
 import HankModel from './hank.js';
+import DornbuschModel from './dornbusch.js';
+import OlgModel from './olg.js';
+import BarroGordonModel from './barroGordon.js';
+import MicroFondationsModel from './microFondations.js';
 
 import ISLMChart from '../components/ISLMChart.jsx';
 import OGDGChart from '../components/OGDGChart.jsx';
@@ -25,9 +29,13 @@ import BilanChart from '../components/BilanChart.jsx';
 import SfcChart from '../components/SfcChart.jsx';
 import RbcChart from '../components/RbcChart.jsx';
 import HankChart from '../components/HankChart.jsx';
+import DornbuschChart from '../components/DornbuschChart.jsx';
+import OlgChart from '../components/OlgChart.jsx';
+import BarroGordonChart from '../components/BarroGordonChart.jsx';
+import MicroChart from '../components/MicroChart.jsx';
 
 export const MODELS = [
-  // Bloc 1 — Court & moyen terme : fluctuations, emploi & inflation
+  // Ligne 1 — Court & moyen terme : fluctuations, emploi & inflation
   { ...IslmModel, row: 1, chart: ISLMChart },
   { ...IsmpModel, row: 1, chart: IsmpChart },
   { ...OgdgModel, row: 1, chart: OGDGChart },
@@ -35,20 +43,26 @@ export const MODELS = [
   { ...PhillipsModel, row: 1, chart: PhillipsChart },
   { ...RbcModel, row: 1, chart: RbcChart },
   { ...HankModel, row: 1, chart: HankChart },
-  // Bloc 2 — Long terme : croissance & soutenabilité budgétaire
+  { ...DornbuschModel, row: 1, chart: DornbuschChart },
+  // Ligne 2 — Long terme : croissance, démographie & dette
   { ...SolowModel, row: 2, chart: SolowChart },
   { ...CroissanceModel, row: 2, chart: CroissanceChart },
+  { ...OlgModel, row: 2, chart: OlgChart },
   { ...DetteModel, row: 2, chart: DetteChart },
-  // Bloc 3 — Macroéconomie financière & déséquilibres sectoriels
+  // Ligne 3 — Macroéconomie financière & déséquilibres sectoriels
   { ...MinskyModel, row: 3, chart: MinskyChart },
   { ...BilanModel, row: 3, chart: BilanChart },
   { ...SfcModel, row: 3, chart: SfcChart },
+  // Ligne 4 — Fondements microéconomiques & crédibilité
+  { ...BarroGordonModel, row: 4, chart: BarroGordonChart },
+  { ...MicroFondationsModel, row: 4, chart: MicroChart },
 ];
 
 export const ROW_LABELS = {
   1: 'Court & moyen terme : fluctuations, emploi & inflation',
-  2: 'Long terme : croissance & soutenabilité budgétaire',
+  2: 'Long terme : croissance, démographie & dette',
   3: 'Macroéconomie financière & déséquilibres sectoriels',
+  4: 'Fondements microéconomiques & crédibilité',
 };
 
 export const MODEL_MAP = Object.fromEntries(MODELS.map((m) => [m.key, m]));

@@ -67,7 +67,8 @@ function PresetButtons({ presets, onPreset }) {
 
 export default function ControlPanel({ config, params, setParams, onShock, onReset, onPreset }) {
   const set = (key) => (v) => setParams((p) => ({ ...p, [key]: v }));
-  const { SHOCKS, SLIDERS } = config;
+  const SHOCKS = typeof config.SHOCKS === 'function' ? config.SHOCKS(params) : config.SHOCKS;
+  const SLIDERS = typeof config.SLIDERS === 'function' ? config.SLIDERS(params) : config.SLIDERS;
 
   return (
     <div className="panel p-4">
@@ -114,6 +115,28 @@ export default function ControlPanel({ config, params, setParams, onShock, onRes
             />
           )}
         </>
+      )}
+
+      {config.key === 'microfondations' && (
+        <RegimeToggle
+          label="Sous-modèle"
+          value={params.mode}
+          onChange={(v) => setParams((p) => ({ ...p, mode: v, choc: null }))}
+          options={[
+            { key: 'fisher', label: 'Fisher / Friedman', sub: 'Consommation intertemporelle et lissage' },
+            { key: 'tobin', label: 'q de Tobin', sub: "Investissement piloté par la valeur boursière" },
+            { key: 'beveridge', label: 'Beveridge (DMP)', sub: 'Appariement sur le marché du travail' },
+          ]}
+        />
+      )}
+
+      {config.key === 'microfondations' && params.mode === 'fisher' && (
+        <Checkbox
+          label="Contrainte de liquidité (C1 ≤ Y1)"
+          checked={params.contrainte}
+          onChange={(v) => setParams((p) => ({ ...p, contrainte: v }))}
+          hint="Sans accès au crédit, la consommation de période 1 ne peut excéder le revenu courant : le lissage est cassé."
+        />
       )}
 
       <div className="mb-4 grid grid-cols-1 gap-x-5 sm:grid-cols-2">

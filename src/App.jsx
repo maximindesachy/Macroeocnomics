@@ -6,7 +6,7 @@ import ClashPanel from './components/ClashPanel.jsx';
 import DynamicsChart from './components/DynamicsChart.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 
-const ROWS = [1, 2, 3];
+const ROWS = [1, 2, 3, 4];
 
 export default function App() {
   const [model, setModel] = useState('islm');
@@ -59,6 +59,8 @@ export default function App() {
     params.regime === 'ferme' ? 'économie fermée (IS-LM)' : `change ${params.regime}`
   }` : config.key === 'phillips' ? ` \u2014 ${
     params.regime === 'originelle' ? 'originelle' : params.regime === 'rationnelle' ? `rationnelles${params.anticipe ? ', anticipée' : ', non anticipée'}` : 'adaptatives'
+  }` : config.key === 'microfondations' ? ` \u2014 ${
+    params.mode === 'fisher' ? 'consommation intertemporelle (Fisher)' : params.mode === 'tobin' ? 'q de Tobin' : 'appariement (Beveridge)'
   }` : config.key === 'ismp' && params.zlb ? ' \u2014 ZLB actif' : '';
 
   return (
@@ -70,7 +72,7 @@ export default function App() {
             Macro Prépa Lab <span className="text-amber-400">— simulateur interactif</span>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 13 modèles, de IS-LM-BP au Tractable HANK.
+            Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 17 modèles, de IS-LM-BP à l'appariement DMP.
           </p>
         </div>
       </header>
