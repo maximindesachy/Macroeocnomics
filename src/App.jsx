@@ -1,8 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { MODELS, MODEL_MAP, ROW_LABELS } from './models/index.js';
-import { makeDefi, scoreDefi } from './models/defi.js';
-import DefiOverlay from './components/DefiOverlay.jsx';
-import OrdresDeGrandeur from './components/OrdresDeGrandeur.jsx';
 import ControlPanel from './components/ControlPanel.jsx';
 import AnalysisPanel from './components/AnalysisPanel.jsx';
 import ClashPanel from './components/ClashPanel.jsx';
@@ -14,11 +11,6 @@ const ROWS = [1, 2, 3];
 export default function App() {
   const [model, setModel] = useState('islm');
   const [states, setStates] = useState(() => Object.fromEntries(MODELS.map((m) => [m.key, { params: { ...m.defaults }, shock: null }])));
-  const [defi, setDefi] = useState(null);
-  const [defiAnswers, setDefiAnswers] = useState({});
-  const [defiResult, setDefiResult] = useState(null);
-  const [defiErrors, setDefiErrors] = useState([]);
-  const [view, setView] = useState('lab');
 
   const config = MODEL_MAP[model];
   const state = states[model];
@@ -30,7 +22,6 @@ export default function App() {
   };
 
   const onShock = (type) => {
-    setDefiErrors([]);
     setStates((s) => ({
       ...s,
       [model]: { params: config.applyShock(s[model].params, type), shock: type },
@@ -40,7 +31,6 @@ export default function App() {
   const onPreset = (key) => {
     const preset = config.PRESETS && config.PRESETS[key];
     if (!preset) return;
-    setDefiErrors([]);
     setStates((s) => ({
       ...s,
       [model]: { params: { ...s[model].params, h: preset.h, regime: 'ferme' }, shock: s[model].shock },
@@ -48,33 +38,7 @@ export default function App() {
   };
 
   const onReset = () => {
-    setDefiErrors([]);
     setStates((s) => ({ ...s, [model]: { params: { ...config.defaults }, shock: null } }));
-  };
-
-  const launchDefi = () => {
-    setDefiErrors([]);
-    setDefiAnswers({});
-    setDefiResult(null);
-    setDefi(makeDefi(MODELS[Math.floor(Math.random() * MODELS.length)]));
-  };
-
-  const closeDefi = () => {
-    setDefi(null);
-    setDefiAnswers({});
-    setDefiResult(null);
-  };
-
-  const validateDefi = () => {
-    if (!defi) return;
-    const result = scoreDefi(defi, defiAnswers);
-    const cfg = MODEL_MAP[defi.modelKey];
-    const shocked = cfg.applyShock({ ...defi.params }, defi.shock);
-    if (defi.modelKey === 'phillips') shocked.t = 12;
-    setStates((s) => ({ ...s, [defi.modelKey]: { params: shocked, shock: defi.shock } }));
-    setModel(defi.modelKey);
-    setDefiErrors(result.wrong.map((i) => defi.items[i].etape));
-    setDefiResult(result);
   };
 
   const onFullReset = () => {
@@ -91,11 +55,11 @@ export default function App() {
   const dyn = useMemo(() => config.dyn(params, solve), [config, params, solve]);
 
   const Chart = config.chart;
-  const regimeLabel = config.key === 'islm' ? ` — ${
+  const regimeLabel = config.key === 'islm' ? ` \u2014 ${
     params.regime === 'ferme' ? 'économie fermée (IS-LM)' : `change ${params.regime}`
-  }` : config.key === 'phillips' ? ` — ${
+  }` : config.key === 'phillips' ? ` \u2014 ${
     params.regime === 'originelle' ? 'originelle' : params.regime === 'rationnelle' ? `rationnelles${params.anticipe ? ', anticipée' : ', non anticipée'}` : 'adaptatives'
-  }` : config.key === 'ismp' && params.zlb ? ' — ZLB actif' : '';
+  }` : config.key === 'ismp' && params.zlb ? ' \u2014 ZLB actif' : '';
 
   return (
     <ErrorBoundary onReset={onFullReset}>
@@ -109,42 +73,8 @@ export default function App() {
             Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 11 modèles, de IS-LM-BP à la comptabilité nationale.
           </p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <nav className="flex gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
-            <button
-              type="button"
-              onClick={() => setView('lab')}
-              className={`rounded-md px-3 py-1.5 text-[12px] font-bold transition-colors ${
-                view === 'lab' ? 'bg-amber-500/15 text-amber-300' : 'text-slate-500 hover:text-slate-300'
-              }`}
-            >
-              Simulateur
-            </button>
-            <button
-              type="button"
-              onClick={() => setView('grandeurs')}
-              className={`rounded-md px-3 py-1.5 text-[12px] font-bold transition-colors ${
-                view === 'grandeurs' ? 'bg-amber-500/15 text-amber-300' : 'text-slate-500 hover:text-slate-300'
-              }`}
-            >
-              📊 Ordres de grandeur
-            </button>
-          </nav>
-          {view === 'lab' && (
-            <button
-              type="button"
-              onClick={launchDefi}
-              title="Tirage aléatoire : prédisez les effets d'un choc avant de voir la correction"
-              className="rounded-lg border border-slate-800 px-3 py-1.5 text-[12px] text-slate-500 transition-colors hover:border-amber-500/40 hover:text-amber-300"
-            >
-              🎯 Défi khôlle
-            </button>
-          )}
-        </div>
       </header>
 
-      {view === 'lab' ? (
-      <>
       {ROWS.map((row) => (
         <div key={row} className="mb-5">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -155,10 +85,7 @@ export default function App() {
               <button
                 key={m.key}
                 type="button"
-                onClick={() => {
-                setDefiErrors([]);
-                setModel(m.key);
-              }}
+                onClick={() => setModel(m.key)}
                 className={`rounded-xl border px-4 py-2.5 text-left transition-colors ${
                   model === m.key
                     ? 'border-amber-500/60 bg-amber-500/10'
@@ -203,26 +130,10 @@ export default function App() {
         </div>
 
         <div className="space-y-5">
-          <AnalysisPanel analysis={analysis} model={model} highlight={defiErrors} />
+          <AnalysisPanel analysis={analysis} model={model} />
           <ClashPanel debates={config.DEBATES} />
         </div>
       </div>
-      </>
-      ) : (
-        <OrdresDeGrandeur />
-      )}
-
-      {view === 'lab' && (
-      <DefiOverlay
-        defi={defi}
-        answers={defiAnswers}
-        result={defiResult}
-        onAnswer={(i, sgn) => setDefiAnswers((a) => ({ ...a, [i]: sgn }))}
-        onValidate={validateDefi}
-        onNew={launchDefi}
-        onClose={closeDefi}
-      />
-      )}
     </div>
     </ErrorBoundary>
   );
