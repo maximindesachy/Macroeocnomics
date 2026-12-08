@@ -9,7 +9,7 @@ import ClashPanel from './components/ClashPanel.jsx';
 import DynamicsChart from './components/DynamicsChart.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 
-const ROWS = [1, 2];
+const ROWS = [1, 2, 3];
 
 export default function App() {
   const [model, setModel] = useState('islm');
@@ -106,7 +106,7 @@ export default function App() {
             Macro Prépa Lab <span className="text-amber-400">— simulateur interactif</span>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 8 modèles, de IS-LM-BP à la croissance endogène.
+            Manipulez les paramètres, déclenchez des chocs et lisez la chaîne causale : 11 modèles, de IS-LM-BP à la comptabilité nationale.
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">

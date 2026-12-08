@@ -68,6 +68,28 @@ Chaque modèle est **auto-contenu dans un fichier** `src/models/<modele>.js` qui
 - Curseurs : `s`, productivité `A`, intensité des externalités de connaissance `φ`, dépréciation `δ`
 - Chocs : **subvention R&D / éducation** (A ↑), **hausse permanente de l'épargne** (s ↑) — contrairement à Solow, la croissance de long terme s'élève durablement ; comparaison avec la courbe sans externalité (φ = 0)
 
+### Ligne 3 — Crises financières & comptabilité nationale (INET 2010)
+
+Trois modèles inspirés de la conférence INET « Economics in Crisis » (King's College, 2010) : la finance comme source endogène d'instabilité, puis la lecture comptable des crises.
+
+**9. Cycle de Minsky (instabilité financière endogène)**
+- Simulation sur 30 périodes du prix des actifs P, du levier privé L et de la croissance g ; classification hedge → spéculatif → Ponzi par la couverture cash-flow/service de la dette, ligne verticale rouge au « Moment Minsky » (krach endogène)
+- Curseurs : aversion initiale au risque `a`, réflexivité crédit ↔ prix des actifs `κ`, taux directeur `i`
+- Chocs : **période de calme prolongé** (euphorie financière : la stabilité fait migrer le financement vers le Ponzi jusqu'au krach), **prêteur en dernier ressort** (krach amorti, mais aléa moral)
+- Débats : Fama (efficience) vs Minsky/Kindleberger (cycles endogènes) vs Soros (réflexivité)
+
+**10. Récession de bilan (Richard Koo)**
+- Graphique double : affectation de l'épargne privée S entre investissement I, désendettement des bilans et absorption par le déficit public (barres empilées) + trajectoire du PIB
+- Curseurs : ampleur du choc sur la valeur des actifs, vitesse de désendettement `v`, solde budgétaire (T − G)
+- Chocs : **éclatement d'une bulle d'actifs** (bascule vers la minimisation de la dette : I s'effondre quel que soit le taux, l'épargne fuit la circulation), **austérité budgétaire prématurée** (effondrement du PIB même à taux 0 %, leçon de 1937 et 2011)
+- Débats : Monétarisme / Nouvelle Synthèse vs Koo vs SFC (Godley-Lavoie)
+
+**11. Soldes sectoriels & SFC (Wynne Godley)**
+- Identité comptable fondamentale (S − I)/Y + (T − G)/Y + (M − X)/Y = 0 : barres empilées signées des trois soldes (somme identiquement nulle) + courbe d'ajustement du PIB Y quand les cibles des secteurs sont incompatibles
+- Curseurs : épargne nette privée cible (S − I)/Y, solde courant (X − M)/Y, cible de solde budgétaire (T − G)/Y
+- Scénarios : **désendettement privé + austérité (zone euro 2010–2012)** — l'impossibilité comptable d'avoir tous les secteurs en excédent se règle par la contraction du revenu (Y ≈ −10 %) ; **modèle mercantiliste** — l'excédent courant permet budget quasi équilibré et épargne privée positive, au détriment des partenaires
+- Débats : SFC (Godley) vs Ordolibéralisme / Maastricht (norme uniforme −3 %) vs équivalence ricardienne (Barro)
+
 ## Fonctionnalités transverses
 
 1. **Graphique en temps réel** (SVG dynamique) : courbes, équilibres initial/impact/final recalculés à chaque mouvement de curseur ; courbes fantômes en pointillés pour la situation initiale
@@ -104,9 +126,13 @@ src/
     ismp.js          # IS-MP-IA, règle de Taylor & ZLB
     dette.js         # dette publique (équation de Domar)
     croissance.js    # croissance endogène AK/Romer
+    minsky.js        # cycle de Minsky (instabilité financière endogène)
+    bilan.js         # récession de bilan (Richard Koo)
+    sfc.js           # soldes sectoriels & SFC (Wynne Godley)
   components/
     ISLMChart.jsx, OGDGChart.jsx, PhillipsChart.jsx, SolowChart.jsx
     WspsChart.jsx, IsmpChart.jsx, DetteChart.jsx, CroissanceChart.jsx
+    MinskyChart.jsx, BilanChart.jsx, SfcChart.jsx
     DynamicsChart.jsx
     ControlPanel.jsx (curseurs + chocs + régimes + presets, déclaratifs)
     AnalysisPanel.jsx, ClashPanel.jsx, Controls.jsx, ErrorBoundary.jsx

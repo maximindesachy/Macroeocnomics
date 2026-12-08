@@ -71,6 +71,24 @@ export function defiVariables(config, params) {
         { label: 'Croissance sans externalité (φ = 0)', value: (s) => s.gSansExternalite, etape: 0 },
         { label: 'Niveau de Y à 40 ans', value: (s) => s.path[s.path.length - 1].y, etape: 3 },
       ];
+    case 'minsky':
+      return [
+        { label: "Prix des actifs P (fin d'horizon)", value: (s) => s.P, etape: 3 },
+        { label: 'Levier privé L (fin d\'horizon)', value: (s) => s.L, etape: 2 },
+        { label: 'Croissance g (fin d\'horizon)', value: (s) => s.g, etape: 3 },
+      ];
+    case 'bilan':
+      return [
+        { label: "PIB Y (fin d'horizon)", value: (s) => s.Y, etape: 3 },
+        { label: 'PIB creux de la récession', value: (s) => s.yMin, etape: 3 },
+        { label: "Absorption par le déficit public (fin d'horizon)", value: (s) => s.deficit, etape: 2 },
+      ];
+    case 'sfc':
+      return [
+        { label: "PIB Y (fin d'horizon)", value: (s) => s.Y, etape: 3 },
+        { label: 'Solde public (T − G)/Y', value: (s) => s.bg, etape: 3 },
+        { label: 'Balance courante (X − M)/Y', value: (s) => -s.bm, etape: 2 },
+      ];
     default:
       return [];
   }
@@ -89,6 +107,9 @@ function defiContext(config, params) {
     return 'anticipations adaptatives (Friedman-Phelps)';
   }
   if (config.key === 'ismp' && params.zlb) return 'plancher zéro (ZLB) actif';
+  if (config.key === 'minsky') return `financement ${params.aversion <= 1 ? 'relâché' : 'prudent'}, réflexivité κ = ${params.kappa.toFixed(2).replace('.', ',')}`;
+  if (config.key === 'bilan') return 'taux directeur à 0 %, dettes nominales';
+  if (config.key === 'sfc') return `cibles : privé ${params.sp.toFixed(1).replace('.', ',')} %, extérieur ${params.ca >= 0 ? '+' : '−'}${Math.abs(params.ca).toFixed(1).replace('.', ',')} %, public ${params.gb.toFixed(1).replace('.', ',')} %`;
   return null;
 }
 
